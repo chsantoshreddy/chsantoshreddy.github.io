@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ch. Santosh Reddy | Wireless Researcher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1a3a5c, #0d2b44);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .name {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .title {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .contact-info a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .contact-info a:hover {
+            text-decoration: underline;
+        }
+
+        /* Navigation */
+        nav {
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            list-style: none;
+        }
+
+        .nav-links li {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-links li:hover {
+            background-color: #e0e0e0;
+        }
+
+        .nav-links li.active {
+            background-color: #1a3a5c;
+            color: white;
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem 0;
+            min-height: 70vh;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Sections */
+        .section-title {
+            font-size: 1.8rem;
+            color: #1a3a5c;
+            border-bottom: 3px solid #1a3a5c;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: #1a3a5c;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .date {
+            color: #888;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+
+        /* Publications */
+        .publication-item {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .publication-title {
+            font-weight: 600;
+            color: #1a3a5c;
+        }
+
+        .publication-journal {
+            font-style: italic;
+            color: #555;
+        }
+
+        /* Skills */
+        .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .skill-tag {
+            background-color: #1a3a5c;
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #0d2b44;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .name {
+                font-size: 1.8rem;
+            }
+            .nav-links li {
+                padding: 0.8rem 1rem;
+                font-size: 0.85rem;
+            }
+            .contact-info {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+        /* Button */
+        .btn {
+            display: inline-block;
+            background-color: #1a3a5c;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .btn:hover {
+            background-color: #0d2b44;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="name">Ch. Santosh Reddy</h1>
+            <p class="title">PhD Candidate | Wireless Communications Researcher | IIT Kharagpur</p>
+            <div class="contact-info">
+                <span>📧 chsantoshreddy5@gmail.com</span>
+                <span>📞 +91-9938434530</span>
+                <span>🔗 <a href="#">Google Scholar</a></span>
+                <span>🔗 <a href="#">LinkedIn</a></span>
+                <span>🔗 <a href="#">ResearchGate</a></span>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <ul class="nav-links">
+            <li data-tab="home" class="active">🏠 Home</li>
+            <li data-tab="research">🔬 Research</li>
+            <li data-tab="publications">📄 Publications</li>
+            <li data-tab="patents">📜 Patents</li>
+            <li data-tab="experience">💼 Experience</li>
+            <li data-tab="education">🎓 Education</li>
+            <li data-tab="standardization">📡 Standardization</li>
+            <li data-tab="contact">📫 Contact</li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="container">
+            <!-- Home Tab -->
+            <div id="home" class="tab-content active">
+                <div class="card">
+                    <h2 class="section-title">Short Bio</h2>
+                    <p>I am a PhD candidate at IIT Kharagpur specializing in wireless communication systems for 5G and beyond. My research focuses on modem design for high-Doppler scenarios, IoT communication, Ambient IoT, and OTFS modulation. I hold multiple granted US and Indian patents, contribute to 3GPP standardization, and have published in IEEE journals including TWC, T-VT, and IoT-J.</p>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Research Interests</h2>
+                    <div class="skills-grid">
+                        <span class="skill-tag">5G/6G Wireless</span>
+                        <span class="skill-tag">OTFS Modulation</span>
+                        <span class="skill-tag">IoT Communication</span>
+                        <span class="skill-tag">Ambient IoT</span>
+                        <span class="skill-tag">Integrated Sensing & Communication</span>
+                        <span class="skill-tag">High-Doppler Scenarios</span>
+                        <span class="skill-tag">Energy Harvesting</span>
+                        <span class="skill-tag">MIMO Beamforming</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Quick Highlights</h2>
+                    <ul style="margin-left: 1.5rem;">
+                        <li>🎓 PhD Thesis Submitted (May 2025) | CGPA: 9.00/10</li>
+                        <li>📜 5 Granted Patents (US & India) | 8+ Applied</li>
+                        <li>📄 4 Journal Papers | 3 Conference Papers</li>
+                        <li>📡 4 Contributions to 3GPP Standardization</li>
+                        <li>🏆 IEEE Young Professional Web Master | 3GPP & ITU Member</li>
+                        <li>💼 Intern at Samsung R&D Bangalore | Research Associate at IIT KGP</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Research Tab -->
+            <div id="research" class="tab-content">
+                <div class="card">
+                    <h2 class="section-title">Research Focus</h2>
+                    <p>My research aims to contribute to cutting-edge development in wireless communication systems, focusing on advancing 5G and Beyond technologies. I am committed to leveraging my expertise to innovate and solve challenges in next-generation communication systems.</p>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">PhD Thesis</h2>
+                    <p><strong>Title:</strong> Design of Baseband Algorithms and Waveform for Next Generation IoT Communication with Mobility</p>
+                    <p><strong>Advisors:</strong> Dr. Debarati Sen & Dr. Chetna Singhal</p>
+                    <p><strong>Submitted:</strong> 28th May, 2025</p>
+                    <p><strong>CGPA:</strong> 9.00/10</p>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Current Projects</h2>
+                    <div class="publication-item">
+                        <div class="publication-title">OTFS-based NR-IoT Modem Design</div>
+                        <p>Designing spectral-efficient pilots and detectors for high-mobility IoT devices.</p>
+                    </div>
+                    <div class="publication-item">
+                        <div class="publication-title">Ambient IoT Standardization</div>
+                        <p>Contributing to 3GPP standardization work on frame structure, timing aspects, and D2R modulation schemes.</p>
+                    </div>
+                    <div class="publication-item">
+                        <div class="publication-title">Uplink System Simulation @ Samsung</div>
+                        <p>Working on TPMI reporting and user scheduling algorithms for codebook-based uplink transmissions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Publications Tab -->
+            <div id="publications" class="tab-content">
+                <div class="card">
+                    <h2 class="section-title">Journal Publications</h2>
+                    
+                    <div class="publication-item">
+                        <div class="publication-title">UE Centric Beamforming by Adaptive/Active Antenna System in Time-Varying Channel</div>
+                        <div class="publication-journal">IEEE Wireless Communications Letters, vol. 24, no. 10, pp. 3324-3328, Oct. 2025</div>
+                        <div><strong>C. S. Reddy</strong>, Y. V. S. Yadav, & D. Sen</div>
+                    </div>
+
+                    <div class="publication-item">
+                        <div class="publication-title">Enhanced Capacity and Reliability with OAM and Multi-Dimensional Constellation over Time-Variant Channel for Beyond 5G Systems</div>
+                        <div class="publication-journal">IEEE Transactions on Wireless Communications, vol. 24, no. 9, pp. 7160-7176, Sept. 2025</div>
+                        <div><strong>C. S. Reddy</strong>, D. Sen</div>
+                    </div>
+
+                    <div class="publication-item">
+                        <div class="publication-title">Channel Estimator and Nonlinear Detector for mmWave Beamformed OTFS Systems in High Mobility Scenarios</div>
+                        <div class="publication-journal">IEEE Transactions on Vehicular Technology, vol. 72, no. 9, pp. 11698-11713, Sept. 2023</div>
+                        <div>P. Priya, <strong>C. S. Reddy</strong>, D. Sen</div>
+                    </div>
+
+                    <div class="publication-item">
+                        <div class="publication-title">Spectral Efficient Modem Design with OTFS Modulation for Vehicular-IoT System</div>
+                        <div class="publication-journal">IEEE Internet of Things Journal, vol. 10, no. 3, pp. 2444-2458, Feb. 2023</div>
+                        <div><strong>C. S. Reddy</strong>, P. Priya, D. Sen, C. Singhal</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Conference Papers</h2>
+                    
+                    <div class="publication-item">
+                        <div class="publication-title">Beam-Domain Channel Analysis for B5G Communication Systems Using OAM Beamforming</div>
+                        <div>2025 IEEE 101st Vehicular Technology Conference (VTC2025-Spring), Jun 18, 2025</div>
+                        <div>P. Chinthalagattu, <strong>C. S. Reddy</strong>, D. Sen</div>
+                    </div>
+
+                    <div class="publication-item">
+                        <div class="publication-title">Multi-Dimensional Constellation for OTFS-based Vehicular-IoT in Time-Variant Channel</div>
+                        <div>2024 IEEE 99th Vehicular Technology Conference (VTC2024-Spring), Jun 24, 2024</div>
+                        <div><strong>C. S. Reddy</strong>, D. Sen, C. Singhal</div>
+                    </div>
+
+                    <div class="publication-item">
+                        <div class="publication-title">Performance Analysis of NR-based Vehicular IoT System with OTFS Modulation</div>
+                        <div>2021 IEEE 94th Vehicular Technology Conference (VTC2021-Fall), Sep 27, 2021</div>
+                        <div><strong>C. S. Reddy</strong>, D. Sen, C. Singhal</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patents Tab -->
+            <div id="patents" class="tab-content">
+                <div class="card">
+                    <h2 class="section-title">Granted Patents (US)</h2>
+                    <ul style="margin-left: 1.5rem;">
+                        <li><strong>US 12388680 B2</strong> – Method and System for Pilot Design and Channel Estimation in Presence of Nonlinearity in the delay Doppler Domain for mmWave OTFS Systems (Aug 12, 2025)</li>
+                        <li><strong>US 12231278 B2</strong> – System and Method for Spectrally Efficient Pilot and Detector Design in the Delay-Doppler Domain for OTFS-based NR-IoT and Massive M2M Communications (Feb 18, 2025)</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Granted Patents (India)</h2>
+                    <ul style="margin-left: 1.5rem;">
+                        <li><strong>IN 535492</strong> – Method and System for Spectrally Efficient Pilot and Detector Design for OTFS-based NR-IoT (Apr 29, 2024)</li>
+                        <li><strong>IN 431157</strong> – Signal Receiver and Signal Receiving Method for OTFS Based mmWave Communication Systems (May 8, 2023)</li>
+                        <li><strong>IN 430680</strong> – Method and System for Pilot Design and Channel Estimation for mmWave OTFS Systems (May 1, 2023)</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Patent Applications</h2>
+                    <ul style="margin-left: 1.5rem;">
+                        <li><strong>US 19/209,362</strong> – System for Intelligent Receiver Design of High Doppler Communication (May 2025)</li>
+                        <li><strong>US 19/022,529</strong> – Low-Complex, Reliable Multidimensional OTFS Modulation (Jan 2025)</li>
+                        <li><strong>IN 202541079769</strong> – Time-Frequency Interleaver Design for MBMS Dedicated Cells (Aug 2025) - Samsung</li>
+                        <li><strong>IN 22112</strong> – Doppler Resistant Hybrid Mode Domain Beamforming (Aug 2025)</li>
+                        <li><strong>IN 202531050583</strong> – OTFSM Waveform Based Wireless Communication System (May 2025)</li>
+                        <li><strong>IN 202531006696</strong> – Intelligent Receiver Design for High Doppler Communication (Jan 2025)</li>
+                        <li><strong>IN 202431046217</strong> – Low-Complex Multidimensional OTFS Modulation (Jun 2024)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Experience Tab -->
+            <div id="experience" class="tab-content">
+                <div class="card">
+                    <h2 class="section-title">Industry Experience</h2>
+                    <div class="card-title">Intern @ Samsung R&D Institute, Bangalore</div>
+                    <div class="date">Feb 2025 - Sep 2025</div>
+                    <p>Working on Uplink System Level Simulator focusing on TPMI reporting and user scheduling algorithms for codebook-based uplink transmissions. Implementing cooperating multi-point configuration to improve cell edge user experience.</p>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Research Experience</h2>
+                    <div class="card-title">Research Associate @ IIT Kharagpur</div>
+                    <div class="date">Apr 2023 - Feb 2025</div>
+                    <p>Worked on standardization project "Next Generation Wireless Research and Standardization on 5G and Beyond (5GB)" sponsored by MeitY, Government of India. Focused on modem design for vehicular IoT devices in high-Doppler environments, NR-IoT architecture standardization, and Ambient-IoT standardization.</p>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Teaching Experience</h2>
+                    <div class="card-title">Teaching Assistant @ IIT Kharagpur</div>
+                    <div class="date">Jan 2021 - Dec 2024</div>
+                    <p>Assisted in undergraduate and graduate courses in Electronics & Electrical Communication Engineering and G. S. Sanyal School of Telecommunications. Conducted tutorials, laboratory exercises, and developed assessments.</p>
+
+                    <div class="card-title" style="margin-top: 1rem;">Lecturer @ College of Engineering and Technology, Bhubaneswar</div>
+                    <div class="date">Jan 2018 - Dec 2018</div>
+                    <p>Delivered courses in Wireless Communication, Fundamentals of Communication Theory, and Advanced Communication Labs. Designed syllabus and lab manuals for Advanced Communication Labs.</p>
+                </div>
+            </div>
+
+            <!-- Education Tab -->
+            <div id="education" class="tab-content">
+                <div class="card">
+                    <h2 class="section-title">Education</h2>
+                    
+                    <div class="card-title">Indian Institute of Technology, Kharagpur</div>
+                    <div class="card-subtitle">Ph.D. in Electronics & Electrical Communication Engineering | CGPA: 9.00/10</div>
+                    <div class="date">2019 - 2025</div>
+                    <p>Thesis: Design of Baseband Algorithms and Waveform for Next Generation IoT Communication with Mobility<br>
+                    Advisors: Dr. Debarati Sen & Dr. Chetna Singhal<br>
+                    <strong>Submitted on 28th May, 2025</strong></p>
+
+                    <div class="card-title" style="margin-top: 1.5rem;">College of Engineering and Technology, Bhubaneswar</div>
+                    <div class="card-subtitle">M.Tech in Electronics and Communication Engineering | CGPA: 9.44/10</div>
+                    <div class="date">2015 - 2017</div>
+                    <p>Thesis: Performance Evaluation of Space-Time Block Code with Constellation Rearrangement</p>
+
+                    <div class="card-title" style="margin-top: 1.5rem;">National Institute of Science & Technology, Berhampur</div>
+                    <div class="card-subtitle">B.Tech in Instrumentation and Electronics Engineering | CGPA: 8.77/10</div>
+                    <div class="date">2010 - 2014</div>
+                    <p>Thesis: Biometric Security-based Wheelchair Control Using LabVIEW</p>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Fellowships</h2>
+                    <ul style="margin-left: 1.5rem;">
+                        <li><strong>Project Fellowship</strong> – MeitY, Government of India (Apr 2023 - Feb 2025)</li>
+                        <li><strong>Institute Fellowship</strong> – IIT Kharagpur (Jan 2019 - Mar 2023)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Standardization Tab -->
+            <div id="standardization" class="tab-content">
+                <div class="card">
+                    <h2 class="section-title">3GPP Standardization Contributions</h2>
+                    
+                    <div class="publication-item">
+                        <div class="publication-title">TSG RAN WG1 #120</div>
+                        <div>Work Item: FS_Ambient_IoT_solutions</div>
+                        <div>Title: Discussion on D2R modulation schemes for A-IoT</div>
+                        <div><strong>Outcome: R1-2500947</strong></div>
+                    </div>
+
+                    <div class="publication-item">
+                        <div class="publication-title">TSG RAN WG1 #118-bis</div>
+                        <div>Work Item: FS_Ambient_IoT_solutions</div>
+                        <div>Title: Frame Structure and Timing Aspects for Ambient IoT</div>
+                        <div><strong>Outcome: R1-2406453</strong></div>
+                    </div>
+
+                    <div class="publication-item">
+                        <div class="publication-title">TSG RAN WG1 #118</div>
+                        <div>Work Item: FS_Ambient_IoT_solutions</div>
+                        <div>Title: Discussion on Frame Structure and Timing Aspects for Ambient IoT</div>
+                        <div><strong>Outcome: R1-2408596</strong></div>
+                    </div>
+
+                    <div class="publication-item">
+                        <div class="publication-title">TSG RAN WG1 #117</div>
+                        <div>Work Item: FS_Ambient_IoT_solutions</div>
+                        <div>Title: Discussion on Frame Structure and Timing Aspects for Ambient IoT</div>
+                        <div><strong>Outcome: R1-2404803</strong></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Professional Memberships</h2>
+                    <ul style="margin-left: 1.5rem;">
+                        <li>ITU Member (since May 2024)</li>
+                        <li>3GPP Member (since Sep 2021)</li>
+                        <li>IEEE Graduate Student Member (since May 2021)</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Leadership & Service</h2>
+                    <div class="card-title">IEEE Young Professional Affinity Group, Kharagpur Section</div>
+                    <div class="card-subtitle">Web Master (Jan 2022 - Jan 2023)</div>
+                    <p>Organized 3 Workshops, 4 Technical Talks, 4 Non-Technical Talks, and 1 IEEE promotion event with eminent researchers, IEEE Fellows, and industry experts.</p>
+                </div>
+            </div>
+
+            <!-- Contact Tab -->
+            <div id="contact" class="tab-content">
+                <div class="card">
+                    <h2 class="section-title">Get in Touch</h2>
+                    <p style="margin-bottom: 1rem;">I am open to collaboration, research discussions, and opportunities in wireless communications.</p>
+                    
+                    <div style="margin: 1.5rem 0;">
+                        <p><strong>📧 Email:</strong> chsantoshreddy5@gmail.com | csreddy@iitkgp.ac.in</p>
+                        <p><strong>📞 Phone:</strong> +91-9938434530 | +91-7381780182 (WhatsApp)</p>
+                    </div>
+
+                    <h3 class="section-title" style="font-size: 1.2rem;">Professional Profiles</h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
+                        <a href="#" class="btn">Google Scholar</a>
+                        <a href="#" class="btn">ResearchGate</a>
+                        <a href="#" class="btn">LinkedIn</a>
+                        <a href="#" class="btn">Google Sites</a>
+                        <a href="#" class="btn">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Referees</h2>
+                    <div style="margin-bottom: 1rem;">
+                        <div class="card-title">Dr. Debarati Sen</div>
+                        <div>Professor, IIT Kharagpur</div>
+                        <div>📧 debarati@gssst.iitkgp.ac.in</div>
+                    </div>
+                    <div>
+                        <div class="card-title">Dr. Amit Kumar Dutta</div>
+                        <div>Associate Professor, IIT Kharagpur</div>
+                        <div>📧 amitdutta@gssst.iitkgp.ac.in</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 Ch. Santosh Reddy | Last Updated: April 2026</p>
+        <p style="font-size: 0.8rem; margin-top: 0.5rem;">Wireless Communications Researcher | IIT Kharagpur</p>
+    </footer>
+
+    <script>
+        // Tab switching functionality
+        const tabs = document.querySelectorAll('.nav-links li');
+        const contents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs
+                tabs.forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                tab.classList.add('active');
+                
+                // Hide all content
+                contents.forEach(content => content.classList.remove('active'));
+                // Show selected content
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
