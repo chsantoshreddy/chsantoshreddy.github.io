@@ -293,36 +293,85 @@
 
             <!-- Research Tab -->
             <div id="research" class="tab-content">
-                <div class="card">
-                    <h2 class="section-title">Research Focus</h2>
-                    <p>My research aims to contribute to cutting-edge development in wireless communication systems, focusing on advancing 5G and Beyond technologies. I am committed to leveraging my expertise to innovate and solve challenges in next-generation communication systems.</p>
-                </div>
+    <div class="card">
+        <h2 class="section-title">Research Focus</h2>
+        <p>My research aims to contribute to cutting-edge development in wireless communication systems, focusing on advancing 5G and Beyond technologies. I am committed to leveraging my expertise to innovate and solve challenges in next-generation communication systems.</p>
+    </div>
 
-                <div class="card">
-                    <h2 class="section-title">PhD Thesis</h2>
-                    <p><strong>Title:</strong> Design of Baseband Algorithms and Waveform for Next Generation IoT Communication with Mobility</p>
-                    <p><strong>Advisors:</strong> Dr. Debarati Sen & Dr. Chetna Singhal</p>
-                    <p><strong>Submitted:</strong> 28th May, 2025</p>
-                    <p><strong>CGPA:</strong> 9.00/10</p>
-                </div>
+    <div class="card">
+        <h2 class="section-title">PhD Thesis</h2>
+        <p><strong>Title:</strong> Design of Baseband Algorithms and Waveform for Next Generation IoT Communication with Mobility</p>
+        <p><strong>Advisors:</strong> Dr. Debarati Sen & Dr. Chetna Singhal</p>
+        <p><strong>Submitted:</strong> 28th May, 2025</p>
+        <p><strong>CGPA:</strong> 9.00/10</p>
+    </div>
 
-                <div class="card">
-                    <h2 class="section-title">Current Projects</h2>
-                    <div class="publication-item">
-                        <div class="publication-title">OTFS-based NR-IoT Modem Design</div>
-                        <p>Designing spectral-efficient pilots and detectors for high-mobility IoT devices.</p>
-                    </div>
-                    <div class="publication-item">
-                        <div class="publication-title">Ambient IoT Standardization</div>
-                        <p>Contributing to 3GPP standardization work on frame structure, timing aspects, and D2R modulation schemes.</p>
-                    </div>
-                    <div class="publication-item">
-                        <div class="publication-title">Uplink System Simulation @ Samsung</div>
-                        <p>Working on TPMI reporting and user scheduling algorithms for codebook-based uplink transmissions.</p>
-                    </div>
-                </div>
+    <!-- Dropdown Project Section -->
+    <div class="card">
+        <div class="dropdown-header" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleDropdown()">
+            <h2 class="section-title" style="margin-bottom: 0;">📡 OTFS-based Vehicular-IoT (V-IoT) System</h2>
+            <span id="dropdown-arrow" style="font-size: 1.5rem;">▼</span>
+        </div>
+        <div id="project-dropdown" style="display: none; margin-top: 1rem;">
+            <p>A 5G network's use case in the Internet of Things (IoT) is a breakthrough, offering networks the ability to handle billions of connected devices with the proper blend of speed, latency, and cost.</p>
+            
+            <h3 style="color: #1a3a5c; margin: 1rem 0 0.5rem 0;">System Overview</h3>
+            <p>A <strong>vehicular-IoT (V-IoT) system</strong> is designed for a high-mobility environment that comprises:</p>
+            <ul style="margin-left: 1.5rem; margin-bottom: 1rem;">
+                <li><strong>Transmitter:</strong> Configured to transmit bit stream involving adaptive Orthogonal Time Frequency Space (OTFS) frame with selectively embedded pilot depending on mobility conditions for improving spectral efficiency.</li>
+                <li><strong>Receiver:</strong> Disposed onto IoT devices with a low-complex iterative detector for receiving the transmitted bit stream. The receiver is configured to update the transmitter about its mobility condition through a control channel.</li>
+            </ul>
+
+            <h3 style="color: #1a3a5c; margin: 1rem 0 0.5rem 0;">Adaptive Frame Design</h3>
+            <p>According to the system requirement, the transmitter must generate the adaptive OTFS frame, and the frame design information must be shared with the receiver via the control channel for reliable link establishment. We have presented a strategic plot for selecting a pilot design to create the adaptive transmitter frame for the OTFS-based V-IoT system.</p>
+
+            <h3 style="color: #1a3a5c; margin: 1rem 0 0.5rem 0;">Evaluation Parameters</h3>
+            <p>We have used different parameters for pilot design selection:</p>
+            <ul style="margin-left: 1.5rem; margin-bottom: 1rem;">
+                <li>Velocity (km/hr)</li>
+                <li>Pilot-to-Data Power Ratio (PDR)</li>
+                <li>Complementary Cumulative Distribution Function (CCDF) - threshold such that P(PAPR > threshold) starts falling from 1</li>
+                <li>Spectral Efficiency (bits/sec/Hz)</li>
+                <li>SNR required for reliable communication (to attain BER = 10⁻⁵)</li>
+            </ul>
+
+            <h3 style="color: #1a3a5c; margin: 1rem 0 0.5rem 0;">Key Observations</h3>
+            <p>The parameters in each axis show improvement while moving away from the centre. It can be observed from the figure that the proposed <strong>Adaptive Pilot Design Scheme - Low Speed (ADS-LS)</strong> (i.e., speed = 120 km/hr) is optimum in terms of the above-mentioned parameters as it has the highest area in the plot.</p>
+
+            <div style="background-color: #e8f0f8; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                <p style="margin-bottom: 0.5rem;"><strong>📊 Performance Comparison:</strong></p>
+                <ul style="margin-left: 1.5rem;">
+                    <li><strong>EMS (120 km/hr):</strong> More spectrally efficient than ADS-LS, but heavily lags in terms of SNR to achieve reliable performance.</li>
+                    <li><strong>ADS-HS & ADS-VHS (Very High Speed):</strong> Reliable performance cannot be achieved for any SNR. However, these can be selected depending on the system's spectral efficiency, power availability, and PAPR requirement of the power amplifier to avoid nonlinearity issues.</li>
+                    <li><strong>Embedded Pilot Design:</strong> If the system wants reliable communication at higher vehicular speed at the cost of spectral efficiency and other parameters, this design can be chosen.</li>
+                </ul>
             </div>
 
+            <h3 style="color: #1a3a5c; margin: 1rem 0 0.5rem 0;">Conclusion</h3>
+            <p>Based on the system requirements (spectral efficiency, power availability, PAPR constraints, and desired reliability), the user needs to adapt the respective frame design. Our proposed adaptive scheme provides flexibility to optimize performance across different mobility scenarios.</p>
+
+            <div style="background-color: #f0f0f0; padding: 0.8rem; border-radius: 5px; margin-top: 1rem; font-style: italic;">
+                📄 <strong>Related Publication:</strong> C. S. Reddy, P. Priya, D. Sen, C. Singhal, "Spectral Efficient Modem Design with OTFS Modulation for Vehicular-IoT System," <em>IEEE Internet of Things Journal</em>, vol. 10, no. 3, pp. 2444-2458, Feb. 2023.
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">Current Projects</h2>
+        <div class="publication-item">
+            <div class="publication-title">OTFS-based NR-IoT Modem Design</div>
+            <p>Designing spectral-efficient pilots and detectors for high-mobility IoT devices.</p>
+        </div>
+        <div class="publication-item">
+            <div class="publication-title">Ambient IoT Standardization</div>
+            <p>Contributing to 3GPP standardization work on frame structure, timing aspects, and D2R modulation schemes.</p>
+        </div>
+        <div class="publication-item">
+            <div class="publication-title">Uplink System Simulation @ Samsung</div>
+            <p>Working on TPMI reporting and user scheduling algorithms for codebook-based uplink transmissions.</p>
+        </div>
+    </div>
+</div>
             <!-- Publications Tab -->
             <div id="publications" class="tab-content">
                 <div class="card">
@@ -569,4 +618,32 @@
         });
     </script>
 </body>
+    <script>
+    // Dropdown toggle function for project section
+    function toggleDropdown() {
+        const dropdown = document.getElementById('project-dropdown');
+        const arrow = document.getElementById('dropdown-arrow');
+        if (dropdown.style.display === 'none') {
+            dropdown.style.display = 'block';
+            arrow.innerHTML = '▲';
+        } else {
+            dropdown.style.display = 'none';
+            arrow.innerHTML = '▼';
+        }
+    }
+
+    // Tab switching functionality (keep your existing tab code)
+    const tabs = document.querySelectorAll('.nav-links li');
+    const contents = document.querySelectorAll('.tab-content');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            contents.forEach(content => content.classList.remove('active'));
+            const tabId = tab.getAttribute('data-tab');
+            document.getElementById(tabId).classList.add('active');
+        });
+    });
+</script>
 </html>
