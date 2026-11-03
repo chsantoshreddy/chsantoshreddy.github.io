@@ -1,641 +1,917 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ch. Santosh Reddy | Wireless Researcher</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ch Santosh Reddy</title>
+<meta name="description" content="Ch Santosh Reddy — 6G wireless researcher. Delay-Doppler waveforms, ISAC, 3GPP standardization and USRP prototyping at Trinity College Dublin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab notebook on a delay-Doppler grid. Hero = live waveform plane you steer with the pointer; content below in a 12-col grid with a mono "bin index" margin. */
+:root{
+  --paper:#F1F3F6; --surface:#FFFFFF; --ink:#0F1726; --muted:#566174; --line:#D5DBE3;
+  --accent:#2142C9; --accent-soft:#E3E8FB; --pilot:#D2452A;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px; --max:1160px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0B111B; --surface:#121A27; --ink:#E5EAF2; --muted:#94A1B5; --line:#243146;
+  --accent:#8099FF; --accent-soft:#1A2547; --pilot:#FF7B5E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0B111B; --surface:#121A27; --ink:#E5EAF2; --muted:#94A1B5; --line:#243146;
+  --accent:#8099FF; --accent-soft:#1A2547; --pilot:#FF7B5E; color-scheme:dark}
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background-color: #f5f5f5;
-        }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.08}
+.wrap{max-width:var(--max);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono)}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
-        /* Header */
-        header {
-            background: linear-gradient(135deg, #1a3a5c, #0d2b44);
-            color: white;
-            padding: 2rem 0;
-            text-align: center;
-        }
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;padding-block:12px}
+.brand{font:800 18px/1 var(--f-display);color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--pilot)}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.lnk{display:block;padding:6px 10px;border-radius:6px;color:var(--muted);text-decoration:none;font:500 13px/1 var(--f-mono);white-space:nowrap}
+.nav a.lnk:hover,.nav a.lnk.on{color:var(--ink);background:var(--accent-soft)}
+.theme{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;width:34px;height:34px;cursor:pointer;display:grid;place-items:center}
+@media (max-width:760px){.nav ul{display:none}.theme{margin-left:auto}}
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
+/* hero */
+.hero{padding-block:56px 40px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:32px}}
+.id{display:flex;gap:18px;align-items:center;margin-bottom:28px}
+.id img{width:76px;height:76px;border-radius:14px;object-fit:cover;object-position:50% 18%;border:1px solid var(--line)}
+.id .eyebrow{display:block;margin-bottom:6px}
+.id .where{color:var(--muted);font-size:14px}
+.hero h1{font-size:clamp(40px,6.4vw,76px);font-weight:800;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:clamp(17px,1.6vw,19px);color:var(--muted);max-width:56ch;margin:22px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:8px;font:500 14px/1 var(--f-body);text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--surface);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.primary:hover{filter:brightness(1.08)}
 
-        .name {
-            font-size: 2.5rem;
-            margin-bottom: 0.5rem;
-        }
+/* waveform lab */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lab-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--muted);font:500 13px/1 var(--f-mono);padding:7px 11px;border-radius:5px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.canvas-box{position:relative;aspect-ratio:16/10;max-width:100%;touch-action:none;cursor:crosshair}
+.canvas-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.axis{position:absolute;font:400 11px/1 var(--f-mono);color:var(--muted);pointer-events:none}
+.axis.x{bottom:8px;right:12px}.axis.y{top:10px;left:12px}
+.lab-foot{display:grid;grid-template-columns:1fr auto;gap:12px;padding:12px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);align-items:start}
+.lab-foot b{color:var(--ink);font-weight:600}
+.readout{font:500 12px/1.5 var(--f-mono);color:var(--ink);text-align:right;white-space:nowrap}
+.readout span{color:var(--pilot)}
 
-        .title {
-            font-size: 1.2rem;
-            opacity: 0.9;
-            margin-bottom: 1rem;
-        }
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:48px}
+.stat{padding:18px 16px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font:800 clamp(28px,3.4vw,40px)/1 var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:6px;font-size:13px;color:var(--muted);line-height:1.35}
+@media (max-width:860px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat:nth-child(4){border-left:0}.stat:nth-child(n+4){border-top:1px solid var(--line)}}
+@media (max-width:460px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{border-left:0!important;border-top:1px solid var(--line)}.stat:nth-child(even){border-left:1px solid var(--line)!important}.stat:nth-child(-n+2){border-top:0}}
 
-        .contact-info {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 1.5rem;
-            margin-top: 1rem;
-            font-size: 0.9rem;
-        }
+/* sections */
+section.block{padding-block:72px 8px;scroll-margin-top:64px}
+.sec-head{display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;margin-bottom:32px;align-items:baseline}
+.sec-head .idx{font:500 12px/1 var(--f-mono);color:var(--pilot);letter-spacing:.06em}
+.sec-head h2{font-size:clamp(28px,3.6vw,42px);font-weight:600;letter-spacing:-.02em}
+.sec-head p{grid-column:2;margin:10px 0 0;color:var(--muted);max-width:62ch}
+.body-col{margin-left:164px}
+@media (max-width:760px){.sec-head{grid-template-columns:1fr;gap:8px}.sec-head p{grid-column:1}.body-col{margin-left:0}}
 
-        .contact-info a {
-            color: white;
-            text-decoration: none;
-        }
+/* research themes */
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+@media (max-width:860px){.themes{grid-template-columns:1fr}}
+.theme-card{background:var(--surface);padding:24px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.theme-card h3{font-size:21px;font-weight:600}
+.theme-card p{margin:0;color:var(--muted);font-size:15px}
+.theme-card svg{width:100%;height:64px;display:block}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.tag{font:500 11px/1 var(--f-mono);padding:5px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 
-        .contact-info a:hover {
-            text-decoration: underline;
-        }
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;margin-bottom:36px;align-items:start}
+@media (max-width:860px){.about{grid-template-columns:1fr;gap:20px}}
+.about p{margin:0 0 14px;max-width:62ch}
+.quote{margin:0;padding:22px 24px;border-left:3px solid var(--pilot);background:var(--surface);border-radius:0 var(--r) var(--r) 0}
+.quote p{font:400 clamp(19px,2vw,23px)/1.4 var(--f-display);margin:0 0 10px;letter-spacing:-.01em}
+.quote cite{font:500 12px/1 var(--f-mono);color:var(--muted);font-style:normal;letter-spacing:.06em}
+.interests{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 
-        /* Navigation */
-        nav {
-            background-color: #fff;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
+/* projects: velocity axis + detail panel */
+.vel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 10px}
+.vel-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.vel-scroll{overflow-x:auto}
+.track{position:relative;height:118px;min-width:560px;margin:0 22px}
+.track .rail{position:absolute;left:0;right:0;top:70px;height:2px;background:var(--line)}
+.track .fill{position:absolute;left:0;top:70px;height:2px;background:var(--accent);transition:width .4s ease}
+.tick{position:absolute;top:66px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;font:400 11px/1.2 var(--f-mono);color:var(--muted);text-align:center;white-space:nowrap}
+.tick::before{content:"";width:1px;height:10px;background:var(--line)}
+.tick b{font-weight:500;color:var(--ink)}
+.mk{position:absolute;transform:translateX(-50%);border:1px solid var(--line);background:var(--paper);color:var(--ink);font:500 12px/1 var(--f-mono);padding:7px 9px;border-radius:6px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.mk::after{content:"";position:absolute;left:50%;bottom:-9px;width:1px;height:8px;background:var(--line)}
+.mk.low{top:34px}.mk.high{top:2px}
+.mk.high::after{height:40px;bottom:-41px}
+.mk:hover{border-color:var(--accent)}
+.mk[aria-pressed="true"]{background:var(--pilot);border-color:var(--pilot);color:var(--surface)}
+.car{position:absolute;top:63px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--pilot);box-shadow:0 0 0 4px color-mix(in srgb,var(--pilot) 22%,transparent);pointer-events:none}
+.mk.out{opacity:.38}
+.mk.near{border-color:var(--pilot)}
+.dop{display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:14px 24px;align-items:end;border-top:1px solid var(--line);margin-top:6px;padding-top:16px}
+@media (max-width:760px){.dop{grid-template-columns:1fr}}
+.dop-speed{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dop-speed input{width:100%;accent-color:var(--pilot)}
+.dop-opts{display:flex;flex-wrap:wrap;gap:8px}
+.dop-out{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.dop-out>div{padding:10px 12px;border-left:1px solid var(--line);min-width:0}
+.dop-out>div:first-child{border-left:0}
+.dop-out span{display:block;font:400 11px/1.3 var(--f-mono);color:var(--muted)}
+.dop-out b{display:block;margin-top:4px;font:600 16px/1.2 var(--f-mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media (max-width:760px){.dop-out{grid-template-columns:repeat(2,minmax(0,1fr))}.dop-out>div{border-left:0;border-top:1px solid var(--line)}.dop-out>div:nth-child(even){border-left:1px solid var(--line)}.dop-out>div:nth-child(-n+2){border-top:0}.dop-out>div:last-child{grid-column:1/-1;border-left:0}}
+.pnav{display:flex;gap:8px;margin-top:18px}
+.ptabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px}
+.ptabs .lbl{font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);align-self:center;margin-right:4px}
+.panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+@media (max-width:860px){.panel{grid-template-columns:1fr;gap:20px;padding:20px}}
+.panel .stage{font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pilot)}
+.panel h3{font-size:clamp(22px,2.6vw,30px);font-weight:600;margin:8px 0 10px;letter-spacing:-.015em}
+.panel p{margin:0 0 12px;color:var(--muted);max-width:60ch}
+.kpis{display:grid;gap:0;border-top:1px solid var(--line)}
+.kpi{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.kpi b{font:800 clamp(20px,2.2vw,26px)/1.1 var(--f-display);letter-spacing:-.01em;color:var(--accent);font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--ink)}
+.outs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.outs li{padding-left:16px;position:relative}
+.outs li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border:1px solid var(--accent);border-radius:1px}
+.panel-anim{animation:fadeup .35s ease both}
+@keyframes fadeup{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
 
-        .nav-links {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            list-style: none;
-        }
+/* timeline */
+.tl{position:relative;display:grid;gap:0}
+.tl-item{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;padding:22px 0;border-top:1px solid var(--line);position:relative}
+.tl-item:last-child{border-bottom:1px solid var(--line)}
+.tl-when{font:500 13px/1.5 var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-when .kind{display:inline-block;margin-top:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--pilot)}
+.tl-item h3{font-size:20px;font-weight:600}
+.tl-item .org{color:var(--muted);margin:4px 0 10px;font-size:15px}
+.tl-item p{margin:0;max-width:68ch}
+.tl-item details{margin-top:10px}
+.tl-item summary{cursor:pointer;color:var(--accent);font:500 13px/1.4 var(--f-mono);list-style:none}
+.tl-item summary::-webkit-details-marker{display:none}
+.tl-item summary::before{content:"+ "}
+.tl-item details[open] summary::before{content:"– "}
+.tl-item details p{margin-top:8px;color:var(--muted)}
+.tl-item::before{content:"";position:absolute;left:-14px;top:30px;width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .2s}
+.tl-item:hover::before{background:var(--pilot)}
+@media (max-width:760px){.tl-item{grid-template-columns:1fr;gap:6px}.tl-item::before{display:none}}
 
-        .nav-links li {
-            padding: 1rem 1.5rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-weight: 500;
-        }
+/* filter controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 13px/1 var(--f-mono);padding:8px 12px;border-radius:999px;cursor:pointer;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chip .n{opacity:.6;margin-left:4px}
+.search{flex:1 1 220px;min-width:0;max-width:340px;margin-left:auto;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:400 14px/1 var(--f-body)}
+@media (max-width:600px){.search{margin-left:0;max-width:none}}
 
-        .nav-links li:hover {
-            background-color: #e0e0e0;
-        }
+/* publications */
+.pubs{list-style:none;margin:0;padding:0;display:grid}
+.pub{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:20px;padding:18px 0;border-top:1px solid var(--line);align-items:start}
+.pub:last-child{border-bottom:1px solid var(--line)}
+.pub .yr{font:500 14px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.pub .yr small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--pilot);margin-top:4px}
+.pub h3{font:600 17px/1.35 var(--f-body);letter-spacing:0}
+.pub h3 a{color:var(--ink);text-decoration:none}
+.pub h3 a:hover{color:var(--accent);text-decoration:underline}
+.pub .au{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.pub .au b{color:var(--ink);font-weight:600}
+.pub .venue{margin:2px 0 0;font-size:14px;font-style:italic;color:var(--muted)}
+.pub .go{font:500 12px/1 var(--f-mono);padding:7px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.pub .go:hover{border-color:var(--accent);color:var(--accent)}
+.empty{padding:28px 0;color:var(--muted);border-top:1px solid var(--line)}
+@media (max-width:640px){.pub{grid-template-columns:1fr;gap:6px}.pub .go{justify-self:start}}
 
-        .nav-links li.active {
-            background-color: #1a3a5c;
-            color: white;
-        }
+/* patents */
+.pat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.pat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pat .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.badge{font:500 11px/1 var(--f-mono);letter-spacing:.06em;padding:5px 8px;border-radius:5px;border:1px solid var(--line);color:var(--muted)}
+.badge.granted{border-color:var(--accent);color:var(--accent)}
+.pat h3{font:500 15px/1.45 var(--f-body)}
+.pat .meta{margin-top:auto;font:400 12px/1.5 var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+.pat .meta a{color:var(--accent)}
 
-        /* Main Content */
-        main {
-            padding: 2rem 0;
-            min-height: 70vh;
-        }
+/* 3gpp */
+.gpp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.gpp a{display:flex;flex-direction:column;gap:8px;padding:18px 16px;border-left:1px solid var(--line);text-decoration:none;color:var(--ink);min-width:0}
+.gpp a:first-child{border-left:0}
+.gpp a:hover{background:var(--accent-soft)}
+.gpp .mt{font:500 12px/1 var(--f-mono);color:var(--pilot)}
+.gpp .td{font:600 16px/1.2 var(--f-mono);font-variant-numeric:tabular-nums}
+.gpp .tt{font-size:14px;color:var(--muted);line-height:1.4}
+@media (max-width:900px){.gpp{grid-template-columns:1fr}.gpp a{border-left:0;border-top:1px solid var(--line)}.gpp a:first-child{border-top:0}}
 
-        .tab-content {
-            display: none;
-            animation: fadeIn 0.5s ease;
-        }
+/* service + edu */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px}
+.list li:last-child{border-bottom:1px solid var(--line)}
+.list .r{font:400 13px/1.5 var(--f-mono);color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.list small{display:block;color:var(--muted);font-size:14px}
+h3.sub{font-size:18px;font-weight:600;margin-bottom:12px}
 
-        .tab-content.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Cards & Sections */
-        .section-title {
-            font-size: 1.8rem;
-            color: #1a3a5c;
-            border-bottom: 3px solid #1a3a5c;
-            padding-bottom: 0.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .card {
-            background: white;
-            border-radius: 8px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            transition: transform 0.2s;
-        }
-
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-
-        .card-title {
-            font-size: 1.3rem;
-            color: #1a3a5c;
-            margin-bottom: 0.5rem;
-        }
-
-        .card-subtitle {
-            color: #666;
-            font-size: 0.9rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .date {
-            color: #888;
-            font-size: 0.85rem;
-            margin-bottom: 1rem;
-            font-style: italic;
-        }
-
-        /* Publications */
-        .publication-item {
-            margin-bottom: 1rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid #eee;
-        }
-
-        .publication-title {
-            font-weight: 600;
-            color: #1a3a5c;
-        }
-
-        .publication-journal {
-            font-style: italic;
-            color: #555;
-        }
-
-        /* Skills */
-        .skills-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-        }
-
-        .skill-tag {
-            background-color: #1a3a5c;
-            color: white;
-            padding: 0.4rem 1rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-        }
-
-        /* Footer */
-        footer {
-            background-color: #0d2b44;
-            color: white;
-            text-align: center;
-            padding: 1.5rem;
-            margin-top: 2rem;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .name {
-                font-size: 1.8rem;
-            }
-            .nav-links li {
-                padding: 0.8rem 1rem;
-                font-size: 0.85rem;
-            }
-            .contact-info {
-                flex-direction: column;
-                gap: 0.5rem;
-            }
-        }
-
-        /* Button */
-        .btn {
-            display: inline-block;
-            background-color: #1a3a5c;
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 5px;
-            text-decoration: none;
-            margin-top: 0.5rem;
-            font-size: 0.85rem;
-        }
-
-        .btn:hover {
-            background-color: #0d2b44;
-        }
-    </style>
+/* contact */
+.contact{margin-top:80px;background:var(--ink);color:var(--paper)}
+.contact .wrap{padding-block:64px}
+.contact h2{font-size:clamp(32px,5vw,58px);font-weight:800;letter-spacing:-.03em;max-width:18ch}
+.contact p{color:color-mix(in srgb,var(--paper) 70%,var(--ink));max-width:58ch}
+.mails{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0}
+.mail{display:flex;align-items:center;gap:10px;border:1px solid color-mix(in srgb,var(--paper) 25%,var(--ink));border-radius:8px;padding:10px 12px;font:500 14px/1 var(--f-mono);min-width:0;max-width:100%}
+.mail span{user-select:all;overflow-wrap:anywhere}
+.mail button{border:0;background:var(--paper);color:var(--ink);font:500 12px/1 var(--f-mono);padding:6px 9px;border-radius:5px;cursor:pointer;flex:none}
+.links{display:flex;flex-wrap:wrap;gap:8px 20px}
+.links a{color:var(--paper);font:500 14px/1.4 var(--f-mono)}
+.advise{margin:28px 0 6px}
+.advise ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}
+.advise li{padding:11px 0;border-top:1px solid color-mix(in srgb,var(--paper) 18%,var(--ink));font-size:14px;color:color-mix(in srgb,var(--paper) 72%,var(--ink))}
+.advise li b{display:block;color:var(--paper);font-weight:600;font-size:15px}
+.foot{font:400 12px/1.5 var(--f-mono);color:color-mix(in srgb,var(--paper) 55%,var(--ink));margin-top:44px}
+</style>
 </head>
 <body>
-    <header>
-        <div class="container">
-            <h1 class="name">Ch. Santosh Reddy</h1>
-            <p class="title">PDF | Wireless Communications Researcher | TCD Ireland</p>
-            <div class="contact-info">
-                <span>📧 chsantoshreddy5@gmail.com</span>
-                <span>🔗 <a href="https://scholar.google.com/citations?user=NxKikLgAAAAJ&hl=en&oi=ao">Google Scholar</a></span>
-                <span>🔗 <a href="https://www.linkedin.com/in/ch-santosh-reddy-b479868b/">LinkedIn</a></span>
-                <span>🔗 <a href="#">ResearchGate</a></span>
-            </div>
-        </div>
-    </header>
 
-    <nav>
-        <ul class="nav-links">
-            <li data-tab="home" class="active">🏠 Home</li>
-            <li data-tab="education">🎓 Education</li>
-            <li data-tab="research">🔬 Research</li>
-            <li data-tab="publications">📄 Publications</li>
-            <li data-tab="patents">📜 Patents</li>
-            <li data-tab="experience">💼 Experience</li>
-            <li data-tab="standardization">📡 Standardization</li>
-            <li data-tab="contact">📫 Contact</li>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">CSR<span>.</span></a>
+    <ul>
+      <li><a class="lnk" href="#research">research</a></li>
+      <li><a class="lnk" href="#projects">projects</a></li>
+      <li><a class="lnk" href="#experience">experience</a></li>
+      <li><a class="lnk" href="#publications">publications</a></li>
+      <li><a class="lnk" href="#patents">patents</a></li>
+      <li><a class="lnk" href="#standards">3gpp</a></li>
+      <li><a class="lnk" href="#contact">contact</a></li>
+    </ul>
+    <button class="theme" id="themeBtn" type="button" aria-label="Toggle light or dark theme">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="id">
+          <img src="photo.jpg" alt="Portrait of Ch Santosh Reddy" width="76" height="76">
+          <div>
+            <span class="eyebrow">Postdoctoral Research Fellow</span>
+            <div class="where">Newwave Lab · Trinity College Dublin</div>
+          </div>
+        </div>
+        <h1>Waveforms that hold up when the <em>channel moves.</em></h1>
+        <p class="lede">I'm Ch Santosh Reddy. I design PHY algorithms for 6G — delay-Doppler waveforms, ISAC and receivers for high-Doppler vehicular channels — and take them through to 3GPP contributions, granted patents and USRP prototypes.</p>
+        <div class="cta">
+          <a class="btn primary" href="#publications">See publications</a>
+          <a class="btn" href="https://scholar.google.com/citations?user=NxKikLgAAAAJ&hl=en">Google Scholar ↗</a>
+          <a class="btn" href="#contact">Get in touch</a>
+        </div>
+      </div>
+
+      <figure class="lab" style="margin:0">
+        <div class="lab-head">
+          <span class="eyebrow">Waveform lab</span>
+          <div class="seg" role="group" aria-label="Waveform">
+            <button type="button" data-mode="otfs" aria-pressed="true">OTFS</button>
+            <button type="button" data-mode="afdm" aria-pressed="false">AFDM</button>
+            <button type="button" data-mode="ofdm" aria-pressed="false">OFDM</button>
+          </div>
+        </div>
+        <div class="canvas-box" id="labBox">
+          <canvas id="lab" aria-label="Interactive waveform visualisation"></canvas>
+          <span class="axis y" id="axY">Doppler k ↑</span>
+          <span class="axis x" id="axX">delay ℓ →</span>
+        </div>
+        <figcaption class="lab-foot">
+          <span id="labCap"><b>Delay-Doppler grid.</b> Move across the grid to place the pilot. The guard box catches its spread over four channel paths.</span>
+          <span class="readout" id="readout">ℓ<sub>p</sub> = <span>12</span><br>k<sub>p</sub> = <span>0</span></span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="stats" aria-label="At a glance">
+      <div class="stat"><b>6+</b><span>years of PHY/MAC R&amp;D</span></div>
+      <div class="stat"><b>5</b><span>granted patents, US &amp; IN</span></div>
+      <div class="stat"><b>10</b><span>patent applications filed</span></div>
+      <div class="stat"><b>5</b><span>3GPP RAN1 contributions</span></div>
+      <div class="stat"><b>8</b><span>IEEE papers in TWC, TVT, IoT-J, letters &amp; VTC</span></div>
+      <div class="stat"><b>X310</b><span>USRP testbeds built &amp; run</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="block" id="research">
+    <div class="sec-head">
+      <span class="idx">§1 RESEARCH</span>
+      <div><h2>What I work on</h2></div>
+      <p>From algorithm to standard to hardware. The thread through all of it is mobility: channels that spread in both delay and Doppler.</p>
+    </div>
+    <div class="body-col">
+      <div class="about">
+        <div>
+          <p>I grew up on the Odisha coast and came to engineering through a fascination with invisible things: signals moving through air and ideas moving through time. That path ran through NIST Berhampur, CET Bhubaneswar and IIT Kharagpur, with a year of lecturing and a stint at Samsung R&amp;D on the way.</p>
+          <p>Now at Trinity College Dublin, I work on making links reliable for people on the move, from pedestrians to high-speed trains. I care about closing the loop between theory and something you can switch on in the lab, and about mentoring the next group of researchers along the way.</p>
+          <div class="interests" aria-label="Research interests">
+            <span class="tag">Wireless communication</span><span class="tag">Signal processing</span><span class="tag">5G &amp; beyond</span><span class="tag">OTFS</span><span class="tag">IoT</span><span class="tag">Standardisation</span><span class="tag">SDR</span><span class="tag">Optical networks</span><span class="tag">Multimedia communication</span>
+          </div>
+        </div>
+        <blockquote class="quote">
+          <p>“I want to build a world where connectivity is invisible, reliable, and accessible to everyone. Not because it's cool, but because it's human.”</p>
+          <cite>— CH SANTOSH REDDY</cite>
+        </blockquote>
+      </div>
+      <div class="themes">
+        <article class="theme-card">
+          <svg viewBox="0 0 300 64" aria-hidden="true" class="mini" data-mini="dd"></svg>
+          <h3>Delay-Doppler waveforms</h3>
+          <p>OTFS, AFDM, SC-IFDMA and multidimensional constellations. Pilot and guard design, channel estimation under fractional delay-Doppler, and detectors that survive PA nonlinearity.</p>
+          <div class="tags"><span class="tag">OTFS</span><span class="tag">AFDM</span><span class="tag">OAM</span><span class="tag">mmWave</span></div>
+        </article>
+        <article class="theme-card">
+          <svg viewBox="0 0 300 64" aria-hidden="true" class="mini" data-mini="mimo"></svg>
+          <h3>Massive MIMO &amp; ISAC</h3>
+          <p>Low-overhead joint channel estimation and equalisation for multiuser massive MIMO in time-varying channels (MIMOPilot), and waveforms that sense and communicate at once.</p>
+          <div class="tags"><span class="tag">MU-MIMO</span><span class="tag">ISAC</span><span class="tag">beamforming</span></div>
+        </article>
+        <article class="theme-card">
+          <svg viewBox="0 0 300 64" aria-hidden="true" class="mini" data-mini="std"></svg>
+          <h3>Standards &amp; prototypes</h3>
+          <p>3GPP RAN WG1 work on NR-IoT and Ambient IoT frame structure, timing and modulation. Hardware validation on USRP X310/N310, including an in-lab channel emulator.</p>
+          <div class="tags"><span class="tag">3GPP RAN1</span><span class="tag">Ambient IoT</span><span class="tag">USRP</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="projects">
+    <div class="sec-head">
+      <span class="idx">§2 PROJECTS</span>
+      <div><h2>Projects, plotted by speed</h2></div>
+      <p>Most of my work answers one question: how fast can the user move before the link breaks? Pick a project on the velocity axis, or from the list for work without a speed target.</p>
+    </div>
+    <div class="body-col">
+      <div class="vel">
+        <div class="vel-top"><span class="eyebrow">User velocity · km/h · log scale</span><span class="eyebrow" id="velNow" style="color:var(--pilot)"></span></div>
+        <div class="vel-scroll"><div class="track" id="track"><div class="rail"></div><div class="fill" id="fill"></div><div class="car" id="car" aria-hidden="true"></div></div></div>
+        <div class="dop">
+          <label class="dop-speed" for="spd"><span class="eyebrow">Drag the vehicle speed</span>
+            <input type="range" id="spd" min="0" max="1000" step="1" value="610" aria-describedby="dopOut">
+          </label>
+          <div class="dop-opts">
+            <div class="seg" role="group" aria-label="Carrier frequency" id="fcSeg">
+              <button type="button" data-fc="3.5" aria-pressed="false">3.5 GHz</button>
+              <button type="button" data-fc="28" aria-pressed="true">28 GHz</button>
+            </div>
+            <div class="seg" role="group" aria-label="Subcarrier spacing" id="scsSeg">
+              <button type="button" data-scs="15" aria-pressed="true">15 kHz</button>
+              <button type="button" data-scs="30" aria-pressed="false">30 kHz</button>
+              <button type="button" data-scs="120" aria-pressed="false">120 kHz</button>
+            </div>
+          </div>
+          <div class="dop-out" id="dopOut" aria-live="polite">
+            <div><span>speed</span><b id="oV">200 km/h</b></div>
+            <div><span>max Doppler f<sub>D</sub></span><b id="oF">5.19 kHz</b></div>
+            <div><span>ν = f<sub>D</sub>/Δf</span><b id="oN">0.35</b></div>
+            <div><span>OFDM ICI-limited SIR</span><b id="oS">—</b></div>
+            <div><span>projects covering it</span><b id="oC">—</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="ptabs" id="ptabs"><span class="lbl">Also</span></div>
+      <div class="panel" id="panel" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="block" id="experience">
+    <div class="sec-head">
+      <span class="idx">§3 EXPERIENCE</span>
+      <div><h2>Where I've worked</h2></div>
+      <p>Research, industry and teaching. Open any entry for the detail.</p>
+    </div>
+    <div class="body-col tl">
+      <div class="tl-item">
+        <div class="tl-when">Mar 2026 – now<br><span class="kind">Postdoc</span></div>
+        <div>
+          <h3>Research Fellow, MIMOPilot</h3>
+          <div class="org"><a href="https://www.tcd.ie/eleceng/">Dept. of Electronic &amp; Electrical Engineering</a>, <a href="https://www.tcd.ie/">Trinity College Dublin</a> · advisor <a href="https://www.tcd.ie/eleceng/people/academics/afarhang/">Dr Arman Farhang</a> · funded by the <a href="https://ict.archub.ie/">ARC Hub for ICT</a></div>
+          <p>Low-complexity, low-overhead joint channel estimation and equalisation for multiuser massive MIMO in high-Doppler 6G scenarios.</p>
+          <details><summary>more</summary><p>Built a low-cost in-lab channel emulator on USRP to turn the algorithm work into a working hardware prototype, and I'm working with vendors on commercialising the IP. <a href="https://ict.archub.ie/projects/mimopilot/">Project page ↗</a></p></details>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-when">Feb – Sep 2025<br><span class="kind">Industry</span></div>
+        <div>
+          <h3>Intern, Uplink System-Level Simulation</h3>
+          <div class="org">Samsung R&amp;D Institute, Bangalore</div>
+          <p>TPMI reporting and user scheduling for codebook-based uplink in 5G NR. Two patent applications filed.</p>
+          <details><summary>more</summary><p>Designed scheduling strategies that cut TPMI reporting bits, simulated multi-user scenarios in MATLAB, and tuned for spectral efficiency and fairness under high load. Implemented coordinated multi-point and non-coherent joint transmission to lift cell-edge performance.</p></details>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-when">Apr 2023 – Feb 2025<br><span class="kind">Standards</span></div>
+        <div>
+          <h3>Research Associate, 5G and Beyond Standardisation</h3>
+          <div class="org">IIT Kharagpur · sponsored by MeitY, Government of India</div>
+          <p>Modem design for vehicular IoT devices in high-Doppler channels, and lead for NR-IoT and Ambient IoT work at 3GPP RAN WG1.</p>
+          <details><summary>more</summary><p>Three strands: the NR-IoT architecture, a new waveform for IoT devices, and frame structure and timing for the IoT device.</p></details>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-when">2019 – 2025<br><span class="kind">Ph.D.</span></div>
+        <div>
+          <h3>Ph.D., Electronics &amp; Electrical Communication Engineering</h3>
+          <div class="org"><a href="http://www.iitkgp.ac.in/">IIT Kharagpur</a> · advisors <a href="https://www.iitkgp.ac.in/department/GS/faculty/gs-debarati">Dr Debarati Sen</a> and <a href="http://www.ecdept.iitkgp.ac.in/Eece/facultydetails/ece-chetna">Dr Chetna Singhal</a> · CGPA 9.00</div>
+          <p>Thesis: Design of Baseband Algorithms and Waveform for Next Generation IoT Communication with Mobility. Defended 2 Dec 2025.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-when">Jan 2021 – Dec 2024<br><span class="kind">Teaching</span></div>
+        <div>
+          <h3>Teaching Assistant</h3>
+          <div class="org">E&amp;ECE and G. S. Sanyal School of Telecommunications, IIT Kharagpur</div>
+          <p>Weekly tutorials, lab support, and assessment design for undergraduate and graduate telecom courses.</p>
+          <details><summary>courses</summary><p>Digital Signal Processing Lab (2023–24) · Basic Electronics Lab (2020–23, five terms) · Basic Electronics Theory (2020–23, three terms) · Telecommunication Systems Lab (2020–21).</p></details>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-when">Jan – Dec 2018<br><span class="kind">Teaching</span></div>
+        <div>
+          <h3>Lecturer</h3>
+          <div class="org"><a href="https://www.cet.edu.in/">College of Engineering and Technology, Bhubaneswar</a> (now OUTR)</div>
+          <p>Taught Wireless Communication, Fundamentals of Communication Theory and Advanced Communication Labs I &amp; II. Wrote the lab syllabus and manuals and mentored final-year projects.</p>
+          <details><summary>courses</summary><p>Wireless Communication (PPCIE106) and Advanced Communication Labs I &amp; II (PLCIE105, PLCIE205) for M.Tech ECE; Fundamentals of Communication Theory for B.Tech Electrical, 5th semester. Designed both lab syllabi and wrote the PLCIE105 lab manual.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="publications">
+    <div class="sec-head">
+      <span class="idx">§4 PUBLICATIONS</span>
+      <div><h2>Papers</h2></div>
+      <p>IEEE journals, letters and conferences. Filter by type or search a title, co-author or venue.</p>
+    </div>
+    <div class="body-col">
+      <div class="controls" id="pubCtl">
+        <button class="chip" type="button" data-f="all" aria-pressed="true">All<span class="n"></span></button>
+        <button class="chip" type="button" data-f="journal" aria-pressed="false">Journal<span class="n"></span></button>
+        <button class="chip" type="button" data-f="letter" aria-pressed="false">Letter<span class="n"></span></button>
+        <button class="chip" type="button" data-f="conference" aria-pressed="false">Conference<span class="n"></span></button>
+        <button class="chip" type="button" data-f="early" aria-pressed="false">Early work<span class="n"></span></button>
+        <input class="search" id="pubQ" type="search" placeholder="Search e.g. OTFS, Singhal, VTC" aria-label="Search publications">
+      </div>
+      <ul class="pubs" id="pubList"></ul>
+    </div>
+  </section>
+
+  <section class="block" id="patents">
+    <div class="sec-head">
+      <span class="idx">§5 PATENTS</span>
+      <div><h2>Patents</h2></div>
+      <p>Five granted and ten pending across the US and Indian offices, mostly on delay-Doppler pilot design and receivers.</p>
+    </div>
+    <div class="body-col">
+      <div class="controls" id="patCtl">
+        <button class="chip" type="button" data-f="all" aria-pressed="true">All<span class="n"></span></button>
+        <button class="chip" type="button" data-f="granted" aria-pressed="false">Granted<span class="n"></span></button>
+        <button class="chip" type="button" data-f="applied" aria-pressed="false">Applied<span class="n"></span></button>
+        <button class="chip" type="button" data-f="US" aria-pressed="false">US<span class="n"></span></button>
+        <button class="chip" type="button" data-f="IN" aria-pressed="false">India<span class="n"></span></button>
+      </div>
+      <div class="pat-grid" id="patList"></div>
+    </div>
+  </section>
+
+  <section class="block" id="standards">
+    <div class="sec-head">
+      <span class="idx">§6 3GPP</span>
+      <div><h2>Standardisation</h2></div>
+      <p>Contributions to TSG RAN WG1 under the study item FS Ambient IoT solutions. Each tile opens the meeting's document folder.</p>
+    </div>
+    <div class="body-col">
+      <div class="gpp">
+        <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_117/Docs"><span class="mt">RAN1 #117</span><span class="td">R1-2404803</span><span class="tt">Frame structure and timing aspects for Ambient IoT</span></a>
+        <a href="https://www.3gpp.org/ftp/meetings_3gpp_sync/RAN1/Docs"><span class="mt">RAN1 #118</span><span class="td">R1-2408596</span><span class="tt">Frame structure and timing aspects for Ambient IoT</span></a>
+        <a href="https://www.3gpp.org/ftp/meetings_3gpp_sync/RAN1/Docs"><span class="mt">RAN1 #118-bis</span><span class="td">R1-2406453</span><span class="tt">Frame structure and timing aspects for Ambient IoT</span></a>
+        <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_120/Docs"><span class="mt">RAN1 #120</span><span class="td">R1-2500947</span><span class="tt">D2R modulation schemes for A-IoT</span></a>
+        <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126/Docs"><span class="mt">RAN1 #126</span><span class="td">R1-2606720</span><span class="tt">D2R signals, channels, waveform and procedures</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="more">
+    <div class="sec-head">
+      <span class="idx">§7 BACKGROUND</span>
+      <div><h2>Education &amp; service</h2></div>
+    </div>
+    <div class="body-col two">
+      <div>
+        <h3 class="sub">Degrees</h3>
+        <ul class="list">
+          <li><div>Ph.D., E&amp;ECE<small>IIT Kharagpur · CGPA 9.00</small></div><span class="r">2019–2025</span></li>
+          <li><div>M.Tech., Electronics &amp; Communication<small>CET Bhubaneswar · CGPA 9.44 · STBC with constellation rearrangement</small></div><span class="r">2015–2017</span></li>
+          <li><div>B.Tech., Instrumentation &amp; Electronics<small>NIST Berhampur · CGPA 8.77 · biometric wheelchair control in LabVIEW</small></div><span class="r">2010–2014</span></li>
         </ul>
-    </nav>
-
-    <main>
-        <div class="container">
-            <!-- Home Tab -->
-            <div id="home" class="tab-content active">
-                <div class="card">
-                    <h2 class="section-title">Short Bio</h2>
-                    <p>I am a Research Fellow at Trinity College Dublin. I have a PhD in wireless communication systems for 5G and beyond. My research focuses on modem design for high-Doppler scenarios, IoT communication, Ambient IoT, and OTFS modulation. I hold multiple granted US and Indian patents, contribute to 3GPP standardization, and have published in IEEE journals including TWC, T-VT, and IoT-J.</p>
-                </div>
-
-                <div class="card">
-                    <h2 class="section-title">Research Interests</h2>
-                    <div class="skills-grid">
-                        <span class="skill-tag">5G/6G Wireless</span>
-                        <span class="skill-tag">OTFS Modulation</span>
-                        <span class="skill-tag">IoT Communication</span>
-                        <span class="skill-tag">Ambient IoT</span>
-                        <span class="skill-tag">Integrated Sensing & Communication</span>
-                        <span class="skill-tag">High-Doppler Scenarios</span>
-                        <span class="skill-tag">Energy Harvesting</span>
-                        <span class="skill-tag">MIMO Beamforming</span>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h2 class="section-title">Quick Highlights</h2>
-                    <ul style="margin-left: 1.5rem;">
-                        <li>🎓 PhD (Dec 2025) | CGPA: 9.00/10</li>
-                        <li>📜 5 Granted Patents (US & India) | 8+ Applied</li>
-                        <li>📄 4 Journal Papers | 3 Conference Papers</li>
-                        <li>📡 4 Contributions to 3GPP Standardization</li>
-                        <li>🏆 IEEE Young Professional Web Master | 3GPP & ITU Member</li>
-                        <li>💼 Intern at Samsung R&D Bangalore | Research Associate at IIT KGP</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Research Tab -->
-            <div id="research" class="tab-content">
-    <div class="card">
-        <h2 class="section-title">Research Focus</h2>
-        <p>My research aims to contribute to cutting-edge development in wireless communication systems, focusing on advancing 5G and Beyond technologies. I am committed to leveraging my expertise to innovate and solve challenges in next-generation communication systems.</p>
+      </div>
+      <div>
+        <h3 class="sub">Service, membership &amp; skills</h3>
+        <ul class="list">
+          <li><div>Technical Program Chair, Track 4<small>IEEE WCNC 2024</small></div><span class="r">2024</span></li>
+          <li><div>Reviewer<small>COMSNETS 2024 · IEEE CCNC 2023 · IEEE journals</small></div><span class="r">2023–</span></li>
+          <li><div>Design volunteer<small>IEEE INDICON 2024</small></div><span class="r">2024</span></li>
+          <li><div>Invited speaker<small>IEEE Kharagpur Section Officer Training Program</small></div><span class="r">2023</span></li>
+          <li><div>Program chair<small>IEEE Day 2022: Kharagpur Section Meetup 2.0</small></div><span class="r">2022</span></li>
+          <li><div>Workshop speaker<small>LaTeX for Technical Writing and Beamer, IEEE YPAG Kharagpur</small></div><span class="r">2022</span></li>
+          <li><div>Publicity chair<small>UpSkill: EnMed, IIT Kharagpur</small></div><span class="r">2022</span></li>
+          <li><div>Web Master, IEEE Young Professionals<small>Kharagpur Section, R10 · 3 workshops, 8 talks, 1 promotion event</small></div><span class="r">2022–2023</span></li>
+          <li><div>ITU member</div><span class="r">since 2024</span></li>
+          <li><div>3GPP member</div><span class="r">since 2021</span></li>
+          <li><div>IEEE member</div><span class="r">since 2021</span></li>
+          <li><div>Tools<small>MATLAB, LabVIEW, LaTeX, C, USRP, RF signal analysers</small></div><span class="r"></span></li>
+          <li><div>Languages<small>English, Hindi, Odia, Telugu, Bengali</small></div><span class="r"></span></li>
+        </ul>
+      </div>
     </div>
+  </section>
+</main>
 
-    <!-- Dropdown Project Section -->
-    <div class="card">
-        <div class="dropdown-header" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleDropdown()">
-            <h2 class="section-title" style="margin-bottom: 0;">📡 OTFS-based Vehicular-IoT (V-IoT) System</h2>
-            <span id="dropdown-arrow" style="font-size: 1.5rem;">▼</span>
-        </div>
-        <div id="project-dropdown" style="display: none; margin-top: 1rem;">
-            <p>A 5G network's use case in the Internet of Things (IoT) is a breakthrough, offering networks the ability to handle billions of connected devices with the proper blend of speed, latency, and cost.</p>
-            
-            <h3 style="color: #1a3a5c; margin: 1rem 0 0.5rem 0;">System Overview</h3>
-            <p>A <strong>vehicular-IoT (V-IoT) system</strong> is designed for a high-mobility environment that comprises:</p>
-            <ul style="margin-left: 1.5rem; margin-bottom: 1rem;">
-                <li><strong>Transmitter:</strong> Configured to transmit bit stream involving adaptive Orthogonal Time Frequency Space (OTFS) frame with selectively embedded pilot depending on mobility conditions for improving spectral efficiency.</li>
-                <li><strong>Receiver:</strong> Disposed onto IoT devices with a low-complex iterative detector for receiving the transmitted bit stream. The receiver is configured to update the transmitter about its mobility condition through a control channel.</li>
-            </ul>
-
-            <h3 style="color: #1a3a5c; margin: 1rem 0 0.5rem 0;">Adaptive Frame Design</h3>
-            <p>According to the system requirement, the transmitter must generate the adaptive OTFS frame, and the frame design information must be shared with the receiver via the control channel for reliable link establishment. We have presented a strategic plot for selecting a pilot design to create the adaptive transmitter frame for the OTFS-based V-IoT system.</p>
-
-            <h3 style="color: #1a3a5c; margin: 1rem 0 0.5rem 0;">Evaluation Parameters</h3>
-            <p>We have used different parameters for pilot design selection:</p>
-            <ul style="margin-left: 1.5rem; margin-bottom: 1rem;">
-                <li>Velocity (km/hr)</li>
-                <li>Pilot-to-Data Power Ratio (PDR)</li>
-                <li>Complementary Cumulative Distribution Function (CCDF) - threshold such that P(PAPR > threshold) starts falling from 1</li>
-                <li>Spectral Efficiency (bits/sec/Hz)</li>
-                <li>SNR required for reliable communication (to attain BER = 10⁻⁵)</li>
-            </ul>
-
-            <h3 style="color: #1a3a5c; margin: 1rem 0 0.5rem 0;">Key Observations</h3>
-            <p>The parameters in each axis show improvement while moving away from the centre. It can be observed from the figure that the proposed <strong>Adaptive Pilot Design Scheme - Low Speed (ADS-LS)</strong> (i.e., speed = 120 km/hr) is optimum in terms of the above-mentioned parameters as it has the highest area in the plot.</p>
-
-            <div style="background-color: #e8f0f8; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
-                <p style="margin-bottom: 0.5rem;"><strong>📊 Performance Comparison:</strong></p>
-                <ul style="margin-left: 1.5rem;">
-                    <li><strong>EMS (120 km/hr):</strong> More spectrally efficient than ADS-LS, but heavily lags in terms of SNR to achieve reliable performance.</li>
-                    <li><strong>ADS-HS & ADS-VHS (Very High Speed):</strong> Reliable performance cannot be achieved for any SNR. However, these can be selected depending on the system's spectral efficiency, power availability, and PAPR requirement of the power amplifier to avoid nonlinearity issues.</li>
-                    <li><strong>Embedded Pilot Design:</strong> If the system wants reliable communication at higher vehicular speed at the cost of spectral efficiency and other parameters, this design can be chosen.</li>
-                </ul>
-            </div>
-
-            <h3 style="color: #1a3a5c; margin: 1rem 0 0.5rem 0;">Conclusion</h3>
-            <p>Based on the system requirements (spectral efficiency, power availability, PAPR constraints, and desired reliability), the user needs to adapt the respective frame design. Our proposed adaptive scheme provides flexibility to optimize performance across different mobility scenarios.</p>
-
-            <div style="background-color: #f0f0f0; padding: 0.8rem; border-radius: 5px; margin-top: 1rem; font-style: italic;">
-                📄 <strong>Related Publication:</strong> C. S. Reddy, P. Priya, D. Sen, C. Singhal, "Spectral Efficient Modem Design with OTFS Modulation for Vehicular-IoT System," <em>IEEE Internet of Things Journal</em>, vol. 10, no. 3, pp. 2444-2458, Feb. 2023.
-            </div>
-        </div>
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <span class="eyebrow" style="color:inherit;opacity:.6">§8 CONTACT</span>
+    <h2 style="margin-top:14px">Working on 6G waveforms or ISAC? Let's talk.</h2>
+    <p>Open to research collaborations, industry R&amp;D and standards work. Email is the quickest way to reach me.</p>
+    <div class="advise">
+      <span class="eyebrow" style="color:inherit;opacity:.6">I can help with</span>
+      <ul>
+        <li><b>3GPP contributions</b> RAN WG1 agenda tracking and simulation-backed drafts</li>
+        <li><b>SEP analysis</b> claim-to-TS 38.xxx essentiality mapping</li>
+        <li><b>Prior art &amp; patentability</b> searches with a written novelty opinion</li>
+        <li><b>Patent drafting</b> specification, claims and 35 USC 112 review</li>
+        <li><b>MIMO-OTFS simulation</b> documented MATLAB link-level modules</li>
+        <li><b>White papers</b> 5G/6G technology explained for non-specialists</li>
+      </ul>
     </div>
-
-    <div class="card">
-        <h2 class="section-title">Current Projects</h2>
-        <div class="publication-item">
-            <div class="publication-title">OTFS-based NR-IoT Modem Design</div>
-            <p>Designing spectral-efficient pilots and detectors for high-mobility IoT devices.</p>
-        </div>
-        <div class="publication-item">
-            <div class="publication-title">Ambient IoT Standardization</div>
-            <p>Contributing to 3GPP standardization work on frame structure, timing aspects, and D2R modulation schemes.</p>
-        </div>
-        <div class="publication-item">
-            <div class="publication-title">Uplink System Simulation @ Samsung</div>
-            <p>Working on TPMI reporting and user scheduling algorithms for codebook-based uplink transmissions.</p>
-        </div>
+    <div class="mails">
+      <div class="mail"><span>chsantoshreddy5@gmail.com</span><button type="button" data-copy="chsantoshreddy5@gmail.com">Copy</button></div>
+      <div class="mail"><span>chsantoshreddy5@ieee.org</span><button type="button" data-copy="chsantoshreddy5@ieee.org">Copy</button></div>
     </div>
-</div>
-            <!-- Publications Tab -->
-            <div id="publications" class="tab-content">
-                <div class="card">
-                    <h2 class="section-title">Journal Publications</h2>
-                    
-                    <div class="publication-item">
-                        <div class="publication-title">UE Centric Beamforming by Adaptive/Active Antenna System in Time-Varying Channel</div>
-                        <div class="publication-journal">IEEE Wireless Communications Letters, vol. 24, no. 10, pp. 3324-3328, Oct. 2025</div>
-                        <div><strong>C. S. Reddy</strong>, Y. V. S. Yadav, & D. Sen</div>
-                    </div>
+    <div class="links">
+      <a href="https://scholar.google.com/citations?user=NxKikLgAAAAJ&hl=en">Google Scholar ↗</a>
+      <a href="https://www.researchgate.net/profile/Ch-Santosh-Reddy">ResearchGate ↗</a>
+      <a href="https://www.linkedin.com/in/ch-santosh-reddy-b479868b/">LinkedIn ↗</a>
+      <a href="https://www.webofscience.com/wos/author/record/ACJ-5210-2022">Web of Science ↗</a>
+      <a href="https://www.instagram.com/ch_santosh_reddy/">Photography on Instagram ↗</a>
+      <a href="https://peoplefinder.tcd.ie/Profile?Username=REDDYCS">TCD profile ↗</a>
+      <a href="https://sites.google.com/view/chsantoshreddy/home">Google Sites ↗</a>
+    </div>
+    <div class="foot">Dublin, Ireland · last updated Nov 2026</div>
+  </div>
+</footer>
 
-                    <div class="publication-item">
-                        <div class="publication-title">Enhanced Capacity and Reliability with OAM and Multi-Dimensional Constellation over Time-Variant Channel for Beyond 5G Systems</div>
-                        <div class="publication-journal">IEEE Transactions on Wireless Communications, vol. 24, no. 9, pp. 7160-7176, Sept. 2025</div>
-                        <div><strong>C. S. Reddy</strong>, D. Sen</div>
-                    </div>
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-                    <div class="publication-item">
-                        <div class="publication-title">Channel Estimator and Nonlinear Detector for mmWave Beamformed OTFS Systems in High Mobility Scenarios</div>
-                        <div class="publication-journal">IEEE Transactions on Vehicular Technology, vol. 72, no. 9, pp. 11698-11713, Sept. 2023</div>
-                        <div>P. Priya, <strong>C. S. Reddy</strong>, D. Sen</div>
-                    </div>
+/* theme toggle */
+const root=document.documentElement;
+try{const t=localStorage.getItem('csr-theme'); if(t) root.dataset.theme=t;}catch(e){}
+$('#themeBtn').addEventListener('click',()=>{
+  const dark=root.dataset.theme? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme=dark?'light':'dark';
+  try{localStorage.setItem('csr-theme',root.dataset.theme)}catch(e){}
+  readColors(); drawMinis();
+});
 
-                    <div class="publication-item">
-                        <div class="publication-title">Spectral Efficient Modem Design with OTFS Modulation for Vehicular-IoT System</div>
-                        <div class="publication-journal">IEEE Internet of Things Journal, vol. 10, no. 3, pp. 2444-2458, Feb. 2023</div>
-                        <div><strong>C. S. Reddy</strong>, P. Priya, D. Sen, C. Singhal</div>
-                    </div>
-                </div>
+/* ---------- waveform lab ---------- */
+const cv=$('#lab'), box=$('#labBox'), ctx=cv.getContext('2d');
+let W=0,H=0,dpr=1, mode='otfs', C={};
+const M=32, N=16;                 // delay bins x Doppler bins
+const paths=[[0,0,1],[2,1.3,.62],[5,-2.4,.45],[8,3.1,.3]]; // [ℓ, ν (fractional), gain]
+let pt={x:.38,y:.5}, target={x:.38,y:.5}, t0=performance.now();
+const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+const data=Array.from({length:M*N},()=>.15+.35*rnd());
 
-                <div class="card">
-                    <h2 class="section-title">Conference Papers</h2>
-                    
-                    <div class="publication-item">
-                        <div class="publication-title">Beam-Domain Channel Analysis for B5G Communication Systems Using OAM Beamforming</div>
-                        <div>2025 IEEE 101st Vehicular Technology Conference (VTC2025-Spring), Jun 18, 2025</div>
-                        <div>P. Chinthalagattu, <strong>C. S. Reddy</strong>, D. Sen</div>
-                    </div>
+function readColors(){C={ink:css('--ink'),muted:css('--muted'),line:css('--line'),accent:css('--accent'),pilot:css('--pilot'),surface:css('--surface')}}
+function size(){const r=box.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+function alpha(c,a){ctx.globalAlpha=a;return c}
+const sinc=x=>x===0?1:Math.abs(Math.sin(Math.PI*x)/(Math.PI*x));
 
-                    <div class="publication-item">
-                        <div class="publication-title">Multi-Dimensional Constellation for OTFS-based Vehicular-IoT in Time-Variant Channel</div>
-                        <div>2024 IEEE 99th Vehicular Technology Conference (VTC2024-Spring), Jun 24, 2024</div>
-                        <div><strong>C. S. Reddy</strong>, D. Sen, C. Singhal</div>
-                    </div>
-
-                    <div class="publication-item">
-                        <div class="publication-title">Performance Analysis of NR-based Vehicular IoT System with OTFS Modulation</div>
-                        <div>2021 IEEE 94th Vehicular Technology Conference (VTC2021-Fall), Sep 27, 2021</div>
-                        <div><strong>C. S. Reddy</strong>, D. Sen, C. Singhal</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Patents Tab -->
-            <div id="patents" class="tab-content">
-                <div class="card">
-                    <h2 class="section-title">Granted Patents (US)</h2>
-                    <ul style="margin-left: 1.5rem;">
-                        <li><strong>US 12388680 B2</strong> – Method and System for Pilot Design and Channel Estimation in Presence of Nonlinearity in the delay Doppler Domain for mmWave OTFS Systems (Aug 12, 2025)</li>
-                        <li><strong>US 12231278 B2</strong> – System and Method for Spectrally Efficient Pilot and Detector Design in the Delay-Doppler Domain for OTFS-based NR-IoT and Massive M2M Communications (Feb 18, 2025)</li>
-                    </ul>
-                </div>
-
-                <div class="card">
-                    <h2 class="section-title">Granted Patents (India)</h2>
-                    <ul style="margin-left: 1.5rem;">
-                        <li><strong>IN 535492</strong> – Method and System for Spectrally Efficient Pilot and Detector Design for OTFS-based NR-IoT (Apr 29, 2024)</li>
-                        <li><strong>IN 431157</strong> – Signal Receiver and Signal Receiving Method for OTFS Based mmWave Communication Systems (May 8, 2023)</li>
-                        <li><strong>IN 430680</strong> – Method and System for Pilot Design and Channel Estimation for mmWave OTFS Systems (May 1, 2023)</li>
-                    </ul>
-                </div>
-
-                <div class="card">
-                    <h2 class="section-title">Patent Applications</h2>
-                    <ul style="margin-left: 1.5rem;">
-                        <li><strong>US 19/209,362</strong> – System for Intelligent Receiver Design of High Doppler Communication (May 2025)</li>
-                        <li><strong>US 19/022,529</strong> – Low-Complex, Reliable Multidimensional OTFS Modulation (Jan 2025)</li>
-                        <li><strong>IN 202541079769</strong> – Time-Frequency Interleaver Design for MBMS Dedicated Cells (Aug 2025) - Samsung</li>
-                        <li><strong>IN 22112</strong> – Doppler Resistant Hybrid Mode Domain Beamforming (Aug 2025)</li>
-                        <li><strong>IN 202531050583</strong> – OTFSM Waveform Based Wireless Communication System (May 2025)</li>
-                        <li><strong>IN 202531006696</strong> – Intelligent Receiver Design for High Doppler Communication (Jan 2025)</li>
-                        <li><strong>IN 202431046217</strong> – Low-Complex Multidimensional OTFS Modulation (Jun 2024)</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Experience Tab -->
-            <div id="experience" class="tab-content">
-                <div class="card">
-                    <h2 class="section-title">Industry Experience</h2>
-                    <div class="card-title">Intern @ Samsung R&D Institute, Bangalore</div>
-                    <div class="date">Feb 2025 - Sep 2025</div>
-                    <p>Working on Uplink System Level Simulator, focusing on TPMI reporting and user scheduling algorithms for codebook-based uplink transmissions. Implementing cooperating multi-point configuration to improve cell-edge user experience.</p>
-                </div>
-
-                <div class="card">
-                    <h2 class="section-title">Research Experience</h2>
-                    <div class="card-title">Research Associate @ IIT Kharagpur</div>
-                    <div class="date">Apr 2023 - Feb 2025</div>
-                    <p>Worked on standardization project "Next Generation Wireless Research and Standardization on 5G and Beyond (5GB)" sponsored by MeitY, Government of India. Focused on modem design for vehicular IoT devices in high-Doppler environments, NR-IoT architecture standardization, and Ambient-IoT standardization.</p>
-                </div>
-
-                <div class="card">
-                    <h2 class="section-title">Teaching Experience</h2>
-                    <div class="card-title">Teaching Assistant @ IIT Kharagpur</div>
-                    <div class="date">Jan 2021 - Dec 2024</div>
-                    <p>Assisted in undergraduate and graduate courses in Electronics & Electrical Communication Engineering and G. S. Sanyal School of Telecommunications. Conducted tutorials, laboratory exercises, and developed assessments.</p>
-
-                    <div class="card-title" style="margin-top: 1rem;">Lecturer @ College of Engineering and Technology, Bhubaneswar</div>
-                    <div class="date">Jan 2018 - Dec 2018</div>
-                    <p>Delivered courses in Wireless Communication, Fundamentals of Communication Theory, and Advanced Communication Labs. Designed syllabus and lab manuals for Advanced Communication Labs.</p>
-                </div>
-            </div>
-
-            <!-- Education Tab -->
-            <div id="education" class="tab-content">
-                <div class="card">
-                    <h2 class="section-title">Education</h2>
-                    
-                    <div class="card-title">Indian Institute of Technology, Kharagpur</div>
-                    <div class="card-subtitle">Ph.D. in Electronics & Electrical Communication Engineering | CGPA: 9.00/10</div>
-                    <div class="date">2019 - 2025</div>
-                    <p>Thesis: Design of Baseband Algorithms and Waveform for Next Generation IoT Communication with Mobility<br>
-                    Advisors: Dr. Debarati Sen & Dr. Chetna Singhal<br>
-                    <strong>Submitted on 28th May, 2025</strong></p>
-
-                    <div class="card-title" style="margin-top: 1.5rem;">College of Engineering and Technology, Bhubaneswar</div>
-                    <div class="card-subtitle">M.Tech in Electronics and Communication Engineering | CGPA: 9.44/10</div>
-                    <div class="date">2015 - 2017</div>
-                    <p>Thesis: Performance Evaluation of Space-Time Block Code with Constellation Rearrangement</p>
-
-                    <div class="card-title" style="margin-top: 1.5rem;">National Institute of Science & Technology, Berhampur</div>
-                    <div class="card-subtitle">B.Tech in Instrumentation and Electronics Engineering | CGPA: 8.77/10</div>
-                    <div class="date">2010 - 2014</div>
-                    <p>Thesis: Biometric Security-based Wheelchair Control Using LabVIEW</p>
-                </div>
-
-                <div class="card">
-                    <h2 class="section-title">Fellowships</h2>
-                    <ul style="margin-left: 1.5rem;">
-                        <li><strong>Project Fellowship</strong> – MeitY, Government of India (Apr 2023 - Feb 2025)</li>
-                        <li><strong>Institute Fellowship</strong> – IIT Kharagpur (Jan 2019 - Mar 2023)</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Standardization Tab -->
-            <div id="standardization" class="tab-content">
-                <div class="card">
-                    <h2 class="section-title">3GPP Standardization Contributions</h2>
-                    
-                    <div class="publication-item">
-                        <div class="publication-title">TSG RAN WG1 #120</div>
-                        <div>Work Item: FS_Ambient_IoT_solutions</div>
-                        <div>Title: Discussion on D2R modulation schemes for A-IoT</div>
-                        <div><strong>Outcome: R1-2500947</strong></div>
-                    </div>
-
-                    <div class="publication-item">
-                        <div class="publication-title">TSG RAN WG1 #118-bis</div>
-                        <div>Work Item: FS_Ambient_IoT_solutions</div>
-                        <div>Title: Frame Structure and Timing Aspects for Ambient IoT</div>
-                        <div><strong>Outcome: R1-2406453</strong></div>
-                    </div>
-
-                    <div class="publication-item">
-                        <div class="publication-title">TSG RAN WG1 #118</div>
-                        <div>Work Item: FS_Ambient_IoT_solutions</div>
-                        <div>Title: Discussion on Frame Structure and Timing Aspects for Ambient IoT</div>
-                        <div><strong>Outcome: R1-2408596</strong></div>
-                    </div>
-
-                    <div class="publication-item">
-                        <div class="publication-title">TSG RAN WG1 #117</div>
-                        <div>Work Item: FS_Ambient_IoT_solutions</div>
-                        <div>Title: Discussion on Frame Structure and Timing Aspects for Ambient IoT</div>
-                        <div><strong>Outcome: R1-2404803</strong></div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h2 class="section-title">Professional Memberships</h2>
-                    <ul style="margin-left: 1.5rem;">
-                        <li>ITU Member (since May 2024)</li>
-                        <li>3GPP Member (since Sep 2021)</li>
-                        <li>IEEE Graduate Student Member (since May 2021)</li>
-                    </ul>
-                </div>
-
-                <div class="card">
-                    <h2 class="section-title">Leadership & Service</h2>
-                    <div class="card-title">IEEE Young Professional Affinity Group, Kharagpur Section</div>
-                    <div class="card-subtitle">Web Master (Jan 2022 - Jan 2023)</div>
-                    <p>Organized 3 Workshops, 4 Technical Talks, 4 Non-Technical Talks, and 1 IEEE promotion event with eminent researchers, IEEE Fellows, and industry experts.</p>
-                </div>
-            </div>
-
-            <!-- Contact Tab -->
-            <div id="contact" class="tab-content">
-                <div class="card">
-                    <h2 class="section-title">Get in Touch</h2>
-                    <p style="margin-bottom: 1rem;">I am open to collaboration, research discussions, and opportunities in wireless communications.</p>
-                    
-                    <div style="margin: 1.5rem 0;">
-                        <p><strong>📧 Email:</strong> chsantoshreddy5@gmail.com | reddycs@tcd.ie</p>
-                    </div>
-
-                    <h3 class="section-title" style="font-size: 1.2rem;">Professional Profiles</h3>
-                    <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
-                        <a href="#" class="btn">Google Scholar</a>
-                        <a href="#" class="btn">ResearchGate</a>
-                        <a href="#" class="btn">LinkedIn</a>
-                        <a href="#" class="btn">Google Sites</a>
-                        <a href="#" class="btn">GitHub</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <footer>
-        <p>© 2026 Ch. Santosh Reddy | Last Updated: April 2026</p>
-        <p style="font-size: 0.8rem; margin-top: 0.5rem;">Wireless Communications Researcher | IIT Kharagpur</p>
-    </footer>
-
-    <script>
-        // Tab switching functionality
-        const tabs = document.querySelectorAll('.nav-links li');
-        const contents = document.querySelectorAll('.tab-content');
-
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                // Remove active class from all tabs
-                tabs.forEach(t => t.classList.remove('active'));
-                // Add active class to clicked tab
-                tab.classList.add('active');
-                
-                // Hide all content
-                contents.forEach(content => content.classList.remove('active'));
-                // Show selected content
-                const tabId = tab.getAttribute('data-tab');
-                document.getElementById(tabId).classList.add('active');
-            });
-        });
-    </script>
-</body>
-    <script>
-    // Dropdown toggle function for project section
-    function toggleDropdown() {
-        const dropdown = document.getElementById('project-dropdown');
-        const arrow = document.getElementById('dropdown-arrow');
-        if (dropdown.style.display === 'none') {
-            dropdown.style.display = 'block';
-            arrow.innerHTML = '▲';
-        } else {
-            dropdown.style.display = 'none';
-            arrow.innerHTML = '▼';
-        }
+function drawOTFS(t){
+  const cw=W/M, ch=H/N;
+  const lp=Math.round(pt.x*(M-10)+1), kp=Math.round((pt.y-.5)*(N-8));
+  const gl=[lp-1,lp+9], gk=[kp-4,kp+4];
+  for(let l=0;l<M;l++)for(let k=0;k<N;k++){
+    const kk=k-N/2, inGuard=l>=gl[0]&&l<=gl[1]&&kk>=gk[0]&&kk<=gk[1];
+    let v=0;
+    if(inGuard){
+      for(const [dl,nu,g] of paths){ if(l===lp+dl){ v+=g*sinc(kk-(kp+nu)) } }
+      v=Math.min(1,v);
+      if(v>.02){ctx.fillStyle=alpha(l===lp&&kk===kp?C.pilot:C.accent,.15+.85*v)}
+      else{ctx.fillStyle=alpha(C.line,.35)}
+    }else{
+      const w=data[l*N+k]*(.7+.3*Math.sin(t/900+l*.7+k*1.3));
+      ctx.fillStyle=alpha(C.muted,.10+.22*w);
     }
+    ctx.fillRect(l*cw+1,(N-1-k)*ch+1,cw-2,ch-2);
+  }
+  ctx.globalAlpha=1;
+  ctx.strokeStyle=C.pilot; ctx.setLineDash([4,4]); ctx.lineWidth=1.2;
+  ctx.strokeRect(gl[0]*cw,(N-1-(gk[1]+N/2))*ch,(gl[1]-gl[0]+1)*cw,(gk[1]-gk[0]+1)*ch);
+  ctx.setLineDash([]);
+  setReadout(`ℓ<sub>p</sub> = <span>${lp}</span><br>k<sub>p</sub> = <span>${kp}</span>`);
+}
+function drawAFDM(t){
+  const c1=.25+pt.x*2.2;               // chirp rate (bins per sample, scaled)
+  ctx.strokeStyle=alpha(C.line,.6); ctx.lineWidth=1;
+  for(let i=1;i<8;i++){const y=i*H/8;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  ctx.globalAlpha=1;
+  const n=7, sel=Math.round(pt.y*(n-1));
+  for(let m=0;m<n;m++){
+    const off=m/n, isSel=m===sel;
+    ctx.strokeStyle=isSel?C.pilot:C.accent; ctx.globalAlpha=isSel?1:.45; ctx.lineWidth=isSel?2.4:1.4;
+    ctx.beginPath(); let prev=null;
+    for(let x=0;x<=W;x+=2){
+      const tt=x/W, f=((off+c1*tt+(reduce?0:t/12000))%1+1)%1, y=H-f*H;
+      if(prev!==null && Math.abs(y-prev)>H/2){ctx.stroke();ctx.beginPath();ctx.moveTo(x,y)} else if(prev===null) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      prev=y;
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  setReadout(`c<sub>1</sub> = <span>${c1.toFixed(2)}</span><br>chirp m = <span>${sel}</span>`);
+}
+function drawOFDM(t){
+  const K=24, nu=pt.x*0.9;            // normalised Doppler (fraction of subcarrier spacing)
+  const base=H*.86, top=H*.12, step=W/(K+1);
+  ctx.strokeStyle=alpha(C.line,.8); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(0,base); ctx.lineTo(W,base); ctx.stroke();
+  const focus=Math.round(pt.y*(K-1));
+  for(let k=0;k<K;k++){
+    const cx=(k+1)*step+nu*step, isF=k===focus;
+    ctx.beginPath();
+    for(let x=0;x<=W;x+=2){const u=(x-cx)/step, y=base-(base-top)*sinc(u)*(isF?1:.75); x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+    ctx.strokeStyle=isF?C.pilot:C.accent; ctx.globalAlpha=isF?1:.28; ctx.lineWidth=isF?2.2:1.2; ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  // ICI bars at the sampling points
+  for(let k=0;k<K;k++){
+    const x=(k+1)*step, leak=sinc(k-focus-nu)* (k===focus?1:1);
+    ctx.fillStyle=k===focus?C.pilot:C.ink; ctx.globalAlpha=k===focus?.9:.55;
+    const h=Math.max(1,(base-top)*leak*.9); ctx.fillRect(x-1.5,base-h,3,h);
+  }
+  ctx.globalAlpha=1;
+  const sir=-10*Math.log10(Math.max(1e-6,1-sinc(nu)**2)) ;
+  setReadout(`ν = <span>${nu.toFixed(2)}</span> Δf<br>SIR ≈ <span>${isFinite(sir)&&nu>0.005?sir.toFixed(1)+' dB':'∞'}</span>`);
+}
+let lastRO='';
+function setReadout(h){if(h!==lastRO){$('#readout').innerHTML=h;lastRO=h}}
 
-    // Tab switching functionality (keep your existing tab code)
-    const tabs = document.querySelectorAll('.nav-links li');
-    const contents = document.querySelectorAll('.tab-content');
+const caps={
+  otfs:['<b>Delay-Doppler grid.</b> Move across the grid to place the pilot. The guard box catches its spread over four channel paths.','delay ℓ →','Doppler k ↑'],
+  afdm:['<b>AFDM chirps.</b> Horizontal position sets the chirp rate c₁; vertical picks a chirp. Each subcarrier sweeps and wraps the band.','time →','frequency ↑'],
+  ofdm:['<b>OFDM under Doppler.</b> Move right to add Doppler shift. Subcarriers drift off their sampling points and leak into each other.','subcarrier →','amplitude ↑']
+};
+function setMode(m){
+  mode=m; $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+  $('#labCap').innerHTML=caps[m][0]; $('#axX').textContent=caps[m][1]; $('#axY').textContent=caps[m][2];
+  if(m==='ofdm'){target={x:.25,y:.5}} if(m==='afdm'){target={x:.3,y:.5}}
+  if(reduce){pt={...target};frame(performance.now())}
+}
+$$('.seg button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 
-    tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            tabs.forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-            contents.forEach(content => content.classList.remove('active'));
-            const tabId = tab.getAttribute('data-tab');
-            document.getElementById(tabId).classList.add('active');
-        });
-    });
+let interacting=false;
+function onMove(e){const r=box.getBoundingClientRect();target={x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,1-(e.clientY-r.top)/r.height))};interacting=true;if(reduce){pt={...target};frame(performance.now())}}
+box.addEventListener('pointermove',onMove);
+box.addEventListener('pointerdown',onMove);
+box.addEventListener('pointerleave',()=>{interacting=false});
+
+function frame(t){
+  if(!interacting && !reduce){ // idle drift so the plane feels alive
+    const s=(t-t0)/1000; target={x:.38+.22*Math.sin(s*.45), y:.5+.25*Math.sin(s*.31)};
+  }
+  pt.x+=(target.x-pt.x)*.12; pt.y+=(target.y-pt.y)*.12;
+  ctx.clearRect(0,0,W,H);
+  ({otfs:drawOTFS,afdm:drawAFDM,ofdm:drawOFDM})[mode](t);
+}
+function loop(t){frame(t);requestAnimationFrame(loop)}
+readColors(); size(); frame(performance.now());
+if(!reduce) requestAnimationFrame(loop);
+new ResizeObserver(()=>{size();frame(performance.now())}).observe(box);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();drawMinis();frame(performance.now())});
+
+/* ---------- mini glyphs in research cards ---------- */
+function drawMinis(){
+  $$('.mini').forEach(svg=>{
+    const k=svg.dataset.mini, a=C.accent, p=C.pilot, l=C.line; let s='';
+    if(k==='dd'){for(let i=0;i<20;i++)for(let j=0;j<4;j++){const on=(i===6&&j===2)?p:((i>5&&i<11)&&Math.abs(j-2)<2? a : l);const op=on===l?.6:(on===p?1:.5);s+=`<rect x="${i*15}" y="${j*16}" width="13" height="14" rx="2" fill="${on}" opacity="${op}"/>`}}
+    if(k==='mimo'){for(let i=0;i<8;i++){s+=`<rect x="${4}" y="${i*8+1}" width="10" height="5" rx="1" fill="${a}"/>`;for(let u=0;u<3;u++)s+=`<path d="M14 ${i*8+3.5} C 120 ${i*8+3.5}, 180 ${12+u*20}, 286 ${12+u*20}" stroke="${u===1?p:a}" stroke-width="1" fill="none" opacity="${u===1?.55:.22}"/>`}for(let u=0;u<3;u++)s+=`<circle cx="290" cy="${12+u*20}" r="5" fill="${u===1?p:a}"/>`}
+    if(k==='std'){const xs=[0,58,116,174,232];xs.forEach((x,i)=>{s+=`<rect x="${x+2}" y="20" width="52" height="24" rx="3" fill="none" stroke="${i===4?p:a}" stroke-width="1.4"/><text x="${x+28}" y="36" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="${i===4?p:C.muted}">#${[117,118,'118b',120,126][i]}</text>`});s+=`<line x1="0" y1="54" x2="300" y2="54" stroke="${l}" stroke-width="1"/>`}
+    svg.innerHTML=s;
+  });
+}
+drawMinis();
+
+/* ---------- publications ---------- */
+const ME='C. S. Reddy';
+const pubs=[
+ {t:'journal',y:2025,ti:'Enhanced Capacity and Reliability with OAM and Multi-Dimensional Constellation over Time-Variant Channel for Beyond 5G Systems',au:'C. S. Reddy, D. Sen',v:'IEEE Transactions on Wireless Communications, vol. 24, no. 9, pp. 7160–7176 · doi:10.1109/TWC.2025.3558643',u:'https://ieeexplore.ieee.org/document/10965899'},
+ {t:'journal',y:2023,ti:'Channel Estimator and Nonlinear Detector for mmWave Beamformed OTFS Systems in High Mobility Scenarios',au:'P. Priya, C. S. Reddy, D. Sen',v:'IEEE Transactions on Vehicular Technology, vol. 72, no. 9, pp. 11698–11713 · doi:10.1109/TVT.2023.3266481',u:'https://ieeexplore.ieee.org/abstract/document/10100890'},
+ {t:'journal',y:2023,ti:'Spectral Efficient Modem Design with OTFS Modulation for Vehicular-IoT System',au:'C. S. Reddy, P. Priya, D. Sen, C. Singhal',v:'IEEE Internet of Things Journal, vol. 10, no. 3, pp. 2444–2458 · doi:10.1109/JIOT.2022.3211531',u:'https://ieeexplore.ieee.org/abstract/document/9910465'},
+ {t:'letter',y:2026,ti:'Impact of Acceleration and Imperfect CSI on Multidimensional Waveforms in Doubly Dispersive Channel',au:'L. Mallampalli, C. S. Reddy, D. Sen',v:'IEEE Communications Letters, DOI 10.1109/LCOMM.2026.3696283',u:'https://ieeexplore.ieee.org/document/11534825'},
+ {t:'letter',y:2025,ti:'UE Centric Beamforming by Adaptive/Active Antenna System in Time-Varying Channel',au:'C. S. Reddy, Y. V. S. Yadav, D. Sen',v:'IEEE Wireless Communications Letters, vol. 24, no. 10, pp. 3324–3328',u:'https://ieeexplore.ieee.org/abstract/document/11098500'},
+ {t:'conference',y:2025,ti:'Beam-Domain Channel Analysis for B5G Communication Systems Using OAM Beamforming',au:'P. Chinthalagattu, C. S. Reddy, D. Sen',v:'IEEE 101st Vehicular Technology Conference (VTC2025-Spring), Oslo, Norway',u:'https://ieeexplore.ieee.org/abstract/document/11174746'},
+ {t:'conference',y:2024,ti:'Multi-Dimensional Constellation for OTFS-based Vehicular-IoT in Time-Variant Channel',au:'C. S. Reddy, D. Sen, C. Singhal',v:'IEEE 99th Vehicular Technology Conference (VTC2024-Spring), Singapore',u:'https://ieeexplore.ieee.org/abstract/document/10683364'},
+ {t:'conference',y:2021,ti:'Performance Analysis of NR-based Vehicular IoT System with OTFS Modulation',au:'C. S. Reddy, D. Sen, C. Singhal',v:'IEEE 94th Vehicular Technology Conference (VTC2021-Fall), Norman, OK, USA',u:'https://ieeexplore.ieee.org/abstract/document/9625242'},
+ {t:'early',y:2018,ti:'Constellation Rearrangement for Space-Time Block Code',au:'C. S. Reddy, A. Tripathy',v:'National Conference on VLSI Design, Signal Processing, Image Processing, Communication & Embedded Systems, JNTUK',u:'https://www.researchgate.net/publication/366250458_Constellation_Rearrangement_for_Space-Time_Block_Code',src:'ResearchGate'},
+ {t:'early',y:2017,ti:'Performance Evaluation of Higher-Order Alamouti Scheme with Different Modulation Techniques',au:'C. S. Reddy, A. Tripathy',v:'International Journal of Industrial Electronics and Electrical Engineering',u:'http://www.iraj.in/journal/journal_file/journal_pdf/11-379-150391583051-54.pdf',src:'PDF'},
+ {t:'early',y:2014,ti:'Hand Gesture-Based Robot Control using LabVIEW',au:'C. S. Reddy, M. Rout, S. Banerjee',v:'National Conference on Recent Trends in Modern Electronics and its Application',u:'https://www.researchgate.net/publication/366251127_Hand_Gesture-Based_Robot_Control_Using_LabVIEW',src:'ResearchGate'}
+];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let pf='all';
+function renderPubs(){
+  const q=$('#pubQ').value.trim().toLowerCase();
+  const rows=pubs.filter(p=>(pf==='all'||p.t===pf)&&(!q||(p.ti+' '+p.au+' '+p.v).toLowerCase().includes(q))).sort((a,b)=>b.y-a.y);
+  $('#pubList').innerHTML=rows.length?rows.map(p=>`<li class="pub"><div class="yr">${p.y}<small>${p.t==='early'?'early':p.t}</small></div><div><h3><a href="${p.u}">${esc(p.ti)}</a></h3><p class="au">${esc(p.au).replace(ME,'<b>'+ME+'</b>')}</p><p class="venue">${esc(p.v)}</p></div><a class="go" href="${p.u}">${p.src||'IEEE Xplore'} ↗</a></li>`).join(''):`<li class="empty">No papers match “${esc(q)}”. Try a broader term or clear the filter.</li>`;
+}
+function wireChips(ctl,items,key,onPick){
+  $$(ctl+' .chip').forEach(b=>{const f=b.dataset.f;b.querySelector('.n').textContent=items.filter(x=>f==='all'||key(x).includes(f)).length;
+    b.addEventListener('click',()=>{$$(ctl+' .chip').forEach(o=>o.setAttribute('aria-pressed',o===b));onPick(f)})});
+}
+wireChips('#pubCtl',pubs,p=>[p.t],f=>{pf=f;renderPubs()});
+$('#pubQ').addEventListener('input',renderPubs);
+renderPubs();
+
+/* ---------- patents ---------- */
+const pats=[
+ {s:'granted',j:'US',no:'US 12388680 B2',pub:'pub. US 2023/0379194 A1',d:'Aug 12, 2025',ti:'Method and System for Pilot Design and Channel Estimation in Presence of Nonlinearity in the Delay Doppler Domain for mmWave OTFS Systems',au:'P. Priya, C. S. Reddy, D. Sen',u:'https://patents.google.com/patent/US20230379194A1/en'},
+ {s:'granted',j:'US',no:'US 12231278 B2',pub:'pub. US 2023/0370316 A1',d:'Feb 18, 2025',ti:'System and Method for Spectrally Efficient Pilot and Detector Design in the Delay-Doppler Domain for OTFS-based NR IoT and Massive M2M Communications',au:'C. S. Reddy, P. Priya, D. Sen, C. Singhal',u:'https://patents.justia.com/patent/12231278'},
+ {s:'granted',j:'IN',no:'IN 535492',d:'Apr 29, 2024',ti:'Method and System for Spectrally Efficient Pilot and Detector Design in the Delay Doppler Domain for OTFS-based NR IoT and Massive M2M Communications',au:'C. S. Reddy, P. Priya, D. Sen, C. Singhal'},
+ {s:'granted',j:'IN',no:'IN 431157',d:'May 8, 2023',ti:'Signal Receiver and Receiving Method for OTFS Based mmWave Communication Systems with Non-Ideal Power Amplifier',au:'P. Priya, C. S. Reddy, D. Sen'},
+ {s:'granted',j:'IN',no:'IN 430680',d:'May 1, 2023',ti:'Method and System for Pilot Design and Channel Estimation in Presence of Nonlinearity in the Delay Doppler Domain for mmWave OTFS Systems',au:'P. Priya, C. S. Reddy, D. Sen'},
+ {s:'applied',j:'US',no:'US 19/671,974',d:'May 8, 2026',ti:'An Orthogonal Time Frequency Space Mode (OTFSM) Waveform Based Wireless Communication System and a Method Thereof',au:'C. S. Reddy, D. Sen'},
+ {s:'applied',j:'US',no:'US 19/209,362',d:'May 15, 2025',ti:'System for Intelligent Receiver Design of High Doppler Communication in Presence of Non-Linearity',au:'S. Chakroborty, C. S. Reddy, D. Sen'},
+ {s:'applied',j:'US',no:'US 19/022,529',d:'Jan 15, 2025',ti:'Low-Complex, Reliable Multidimensional OTFS (ND-OTFS) Modulation-Based Communication System',au:'C. S. Reddy, D. Sen'},
+ {s:'applied',j:'US',no:'US 2024/0007332 A1',d:'Jan 4, 2024',ti:'Signal Receiver and Signal Receiving Method for OTFS Based mmWave Communication Systems having Non-Ideal Power Amplifier Attributing Nonlinear Distortions',au:'P. Priya, C. S. Reddy, D. Sen',u:'https://patents.google.com/patent/US20240007332A1/en'},
+ {s:'applied',j:'IN',no:'IN 202631053025',d:'Apr 25, 2026',ti:'Method and Architecture for Doppler Resistant Hybrid Mode Domain Beamforming in High Mobility Wireless Networks',au:'P. Chinthalagattu, C. S. Reddy, D. Sen'},
+ {s:'applied',j:'IN',no:'IN 202541091689',d:'Sep 17, 2025',ti:'Hadamard Matrices Based Uplink Precoder',au:'Samsung Electronics Co., Ltd.'},
+ {s:'applied',j:'IN',no:'IN 202541079769',d:'Aug 22, 2025',ti:'Time-Frequency Interleaver Design for MBMS Dedicated Cells',au:'Samsung Electronics Co., Ltd.'},
+ {s:'applied',j:'IN',no:'IN 202531050583',d:'May 26, 2025',ti:'An Orthogonal Time Frequency Space Mode (OTFSM) Waveform Based Wireless Communication System and a Method Thereof',au:'C. S. Reddy, D. Sen'},
+ {s:'applied',j:'IN',no:'IN 202531006696',d:'Jan 27, 2025',ti:'System for Intelligent Receiver Design of High Doppler Communication in Presence of Non-Linearity',au:'S. Chakroborty, C. S. Reddy, D. Sen'},
+ {s:'applied',j:'IN',no:'IN 202431046217',d:'Jun 14, 2024',ti:'Low-Complex, Reliable Multidimensional OTFS (ND-OTFS) Modulation-Based Communication System',au:'C. S. Reddy, D. Sen'}
+];
+function renderPats(f){
+  const rows=pats.filter(p=>f==='all'||p.s===f||p.j===f);
+  $('#patList').innerHTML=rows.map(p=>`<article class="pat"><div class="top"><span class="badge ${p.s}">${p.s==='granted'?'GRANTED':'PENDING'} · ${p.j}</span></div><h3>${esc(p.ti)}</h3><div class="meta">${p.u?`<a href="${p.u}">${p.no} ↗</a>`:p.no}${p.pub?' · '+p.pub:''} · ${p.d}<br>${esc(p.au)}</div></article>`).join('');
+}
+wireChips('#patCtl',pats,p=>[p.s,p.j],renderPats);
+renderPats('all');
+
+/* ---------- projects on a velocity axis ---------- */
+const X=(u,p)=>`<a href="${u}">${p}</a>`;
+const projects=[
+ {id:'viot',v:120,row:'low',short:'V-IoT',stage:'Ph.D. · IIT Kharagpur',ti:'Adaptive OTFS modem for vehicular IoT',
+  d:'A spectrally efficient, low-complexity OTFS link for resource-constrained IoT devices on the move. The transmitter picks its pilot frame to match the reported mobility, and the device runs a low-complexity iterative detector.',
+  k:[['120 km/h','ADS-LS pilot design gives the best overall trade-off'],['5 criteria','speed, pilot-to-data power, PAPR, spectral efficiency, SNR for BER 10⁻⁵'],['Adaptive','frame design shared over the control channel']],
+  o:[X('https://ieeexplore.ieee.org/abstract/document/9910465','IEEE IoT Journal, 2023'),X('https://ieeexplore.ieee.org/abstract/document/9625242','VTC2021-Fall'),X('https://patents.justia.com/patent/12231278','US 12231278 B2')+' · IN 535492 (granted)']},
+ {id:'oamacc',v:120,row:'high',short:'OAM + acceleration',stage:'Ph.D. collaboration',ti:'ND-OTFS-OAM under acceleration and imperfect CSI',
+  d:'How OTFS, OAM multiplexing and N-D constellations hold up when the vehicle speeds up from 120 km/h and the receiver only knows the channel approximately. Simulated on a 28 GHz 3GPP TDL-B channel with uniform circular arrays.',
+  k:[['10 m/s²','acceleration with reliable links at 50% CSI error'],['2.5×10⁻⁴ → 10⁻²','BER as CSI error grows from 10% to 70%'],['~5 min','voice-grade link under 20% CSI error']],
+  o:[X('https://ieeexplore.ieee.org/document/11534825','IEEE Communications Letters, 2026')]},
+ {id:'mimopilot',v:200,row:'low',short:'MIMOPilot',stage:'Postdoc · Trinity College Dublin',ti:'MIMOPilot: speed-agnostic receiver on a USRP testbed',
+  d:'A complete research-to-standardisation workflow for high-mobility links. One receiver architecture serves pedestrian, vehicular and rail users, validated in real time on a USRP software-defined radio testbed with an in-lab channel emulator.',
+  k:[['200 km/h+','reliable real-time operation on the SDR testbed'],['Lower','signalling overhead and compute than conventional receivers'],['1 receiver','for pedestrian, vehicular and high-speed-train users']],
+  o:[X('https://ict.archub.ie/projects/mimopilot/','ARC Hub project page'),'Vendor engagement for commercialisation']},
+ {id:'ndotfs',v:500,row:'low',short:'ND-OTFS',stage:'Ph.D. · IIT Kharagpur',ti:'Multi-dimensional constellations for OTFS V-IoT',
+  d:'N-dimensional signal constellations, such as 3D-256QAM, designed to maximise minimum Euclidean distance, in an NR-compatible OTFS system that drops LDPC coding to keep the receiver simple.',
+  k:[['15 dB','SNR gain for 256-QAM over mmWave at 500 km/h'],['3D-256QAM','heuristic N-D mapping that maximises MED'],['No LDPC','lower receiver complexity, validated on EPA, EVA, ETU and mmWave']],
+  o:[X('https://ieeexplore.ieee.org/abstract/document/10683364','VTC2024-Spring'),'IN 202431046217 · US 19/022,529 (pending)']},
+ {id:'bdcm',v:1000,row:'low',short:'BDCM',stage:'Ph.D. collaboration',ti:'Beam-domain channel model with OAM beamforming',
+  d:'Turns a geometry-based stochastic channel model into a sparse beam-domain model for uniform circular arrays, with a Bessel compensation filter for OAM mode degradation and acceleration-induced Doppler built in.',
+  k:[['10×','longer coherence time than GBSM at 1000 km/h'],['15–20%','higher capacity in urban micro scenarios'],['28 GHz','validated on 3GPP CDL-D channel data']],
+  o:[X('https://ieeexplore.ieee.org/abstract/document/11174746','VTC2025-Spring'),'IN 202631053025 (pending)']},
+ {id:'otfsm',short:'OTFSM / OAM',stage:'Ph.D. · MeitY 5GB programme',ti:'OAM and multi-dimensional constellations for beyond-5G',
+  d:'New waveforms, OTFSM and OTSMM, that combine orbital angular momentum modes with N-D constellations. OAM orthogonality and precoding remove the need for a conventional equaliser.',
+  k:[['7.5 dB','SNR gain for 16-QAM in high mobility'],['80 b/s/Hz','capacity with 8 OAM modes, above MIMO-OTFS'],['No equaliser','receiver relies on OAM orthogonality and precoding']],
+  o:[X('https://ieeexplore.ieee.org/document/10965899','IEEE Trans. Wireless Communications, 2025'),'IN 202531050583 · US 19/671,974 (pending)']},
+ {id:'stbc',short:'STBC + CoRe',stage:'M.Tech. · CET Bhubaneswar',ti:'Space-time block codes with constellation rearrangement',
+  d:'Applies constellation rearrangement to MIMO space-time block coding. Virtual retransmission builds an augmented signal space with a better spread of points than conventional STBC.',
+  k:[['Lower BER','than conventional STBC'],['Small cost','slight rise in computational complexity']],
+  o:[X('https://www.researchgate.net/publication/366250458_Constellation_Rearrangement_for_Space-Time_Block_Code','NC-VLSI 2018'),X('http://www.iraj.in/journal/journal_file/journal_pdf/11-379-150391583051-54.pdf','IJIEEE 2017')]},
+ {id:'wlan',short:'WLAN design',stage:'Ph.D. short project · Aerohive',ti:'Campus WLAN designed to a client brief',
+  d:'An indoor college WLAN for a 55 m × 40 m area at 1 Gbps, checked by link budget and simulated in Aerohive.',
+  k:[['19 APs','AP150W at 5 GHz, 20 dBm, 256-QAM rate ¾'],['8.6×10⁻⁶','target BER met'],['$2.19/m²','cost-optimal design for the client']],
+  o:['Internal client project']},
+ {id:'chair',short:'Wheelchair control',stage:'B.Tech. · NIST Berhampur',ti:'Biometric wheelchair control in LabVIEW',
+  d:'Hand-gesture control of a wheelchair and home appliances, unlocked by iris recognition. Image acquisition, feature extraction and neural-network classification, with template matching for the iris.',
+  k:[['Iris unlock','before any command is accepted'],['Gestures','classified by a neural network']],
+  o:[X('https://www.researchgate.net/publication/366251127_Hand_Gesture-Based_Robot_Control_Using_LabVIEW','NCRTMEA 2014')]}
+];
+const lg=v=>Math.log10(v), vmin=lg(2), vmax=lg(1300), pos=v=>((lg(v)-vmin)/(vmax-vmin)*100);
+const track=$('#track');
+[[3,'walking'],[50,'urban'],[120,'highway'],[350,'high-speed rail'],[1000,'extreme']].forEach(([v,l])=>{
+  const t=document.createElement('div');t.className='tick';t.style.left=pos(v)+'%';t.innerHTML=`<b>${v}</b>${l}`;track.appendChild(t)});
+let cur='mimopilot';
+function btn(p,cls){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=p.short;b.dataset.id=p.id;b.addEventListener('click',()=>{pick(p.id,true);if(p.v)setSpeed(p.v)});return b}
+projects.forEach(p=>{ if(p.v){const b=btn(p,'mk '+p.row);b.style.left=pos(p.v)+'%';b.setAttribute('aria-label',p.short+', '+p.v+' km/h');track.appendChild(b)} else $('#ptabs').appendChild(btn(p,'chip')) });
+function pick(id,anim){
+  cur=id; const p=projects.find(x=>x.id===id);
+  $$('#track .mk, #ptabs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  $('#velNow').textContent=p.v?`${p.short} → ${p.v} km/h`:'no velocity target';
+  const el=$('#panel');
+  const i=projects.indexOf(p), prev=projects[(i-1+projects.length)%projects.length], next=projects[(i+1)%projects.length];
+  el.innerHTML=`<div><span class="stage">${p.stage} · ${i+1} of ${projects.length}</span><h3>${esc(p.ti)}</h3><p>${esc(p.d)}</p><span class="eyebrow">Outcomes</span><ul class="outs">${p.o.map(x=>`<li>${x}</li>`).join('')}</ul><div class="pnav"><button class="chip" type="button" data-go="${prev.id}">← ${esc(prev.short)}</button><button class="chip" type="button" data-go="${next.id}">${esc(next.short)} →</button></div></div><div class="kpis">${p.k.map(([a,b])=>`<div class="kpi"><b>${a}</b><span>${esc(b)}</span></div>`).join('')}</div>`;
+  el.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const q=projects.find(x=>x.id===b.dataset.go);pick(q.id,true);if(q.v)setSpeed(q.v)}));
+  if(anim&&!reduce){el.classList.remove('panel-anim');void el.offsetWidth;el.classList.add('panel-anim')}
+  if(anim){try{history.replaceState(null,'','#p-'+id)}catch(e){}}
+}
+/* arrow keys step through projects while focus is inside the section */
+$('#projects').addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  const i=projects.findIndex(x=>x.id===cur), q=projects[(i+(e.key==='ArrowRight'?1:-1)+projects.length)%projects.length];
+  pick(q.id,true); if(q.v)setSpeed(q.v); e.preventDefault();
+});
+
+/* speed slider + Doppler calculator */
+let fc=28, scs=15, speed=200;
+const sl=$('#spd'), toV=x=>Math.round(10**(vmin+(vmax-vmin)*x/1000)), toX=v=>Math.round((lg(v)-vmin)/(vmax-vmin)*1000);
+function fmtHz(h){return h>=1000?(h/1000).toFixed(h>=10000?1:2)+' kHz':h.toFixed(0)+' Hz'}
+function updateDop(){
+  const fd=speed/3.6*fc*1e9/3e8, nu=fd/(scs*1e3);
+  const sir=10*Math.log10(3/(Math.PI*nu)**2);          // small-ν ICI approximation
+  $('#oV').textContent=speed+' km/h';
+  $('#oF').textContent=fmtHz(fd);
+  $('#oN').textContent=nu<0.01?nu.toFixed(4):nu.toFixed(2);
+  $('#oS').textContent=nu>0.3?'< '+(10*Math.log10(3/(Math.PI*.3)**2)).toFixed(0)+' dB (severe)':sir.toFixed(1)+' dB';
+  $('#oS').style.color=nu>0.1?'var(--pilot)':'';
+  const cover=projects.filter(p=>p.v&&p.v>=speed);
+  $('#oC').textContent=cover.length?cover.map(p=>p.short).join(', '):'none yet: an open problem';
+  $('#car').style.left=pos(speed)+'%';
+  $('#fill').style.width=pos(speed)+'%';
+  $$('#track .mk').forEach(b=>{const p=projects.find(x=>x.id===b.dataset.id);b.classList.toggle('out',p.v<speed);b.classList.toggle('near',Math.abs(lg(p.v)-lg(speed))<.04)});
+}
+function setSpeed(v){speed=v;sl.value=toX(v);updateDop()}
+sl.addEventListener('input',()=>{speed=toV(+sl.value);updateDop();
+  const near=projects.filter(p=>p.v).sort((a,b)=>Math.abs(lg(a.v)-lg(speed))-Math.abs(lg(b.v)-lg(speed)))[0];
+  if(near&&Math.abs(lg(near.v)-lg(speed))<.04&&near.id!==cur)pick(near.id,true)});
+$$('#fcSeg button').forEach(b=>b.addEventListener('click',()=>{fc=+b.dataset.fc;$$('#fcSeg button').forEach(o=>o.setAttribute('aria-pressed',o===b));updateDop()}));
+$$('#scsSeg button').forEach(b=>b.addEventListener('click',()=>{scs=+b.dataset.scs;$$('#scsSeg button').forEach(o=>o.setAttribute('aria-pressed',o===b));updateDop()}));
+
+const h0=location.hash.replace('#p-','');
+pick(projects.some(p=>p.id===h0)?h0:cur,false);
+setSpeed(projects.find(p=>p.id===cur).v||200);
+if(projects.some(p=>p.id===h0)) document.getElementById('projects').scrollIntoView();
+
+/* ---------- copy email ---------- */
+$$('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+  const v=b.dataset.copy, done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1600)};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,fallback)}else fallback();
+}));
+
+/* ---------- active nav ---------- */
+if('IntersectionObserver' in window){
+  const links=$$('.nav a.lnk');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});
+  $$('section.block, #contact').forEach(s=>io.observe(s));
+}
+})();
 </script>
+
+</body>
 </html>
